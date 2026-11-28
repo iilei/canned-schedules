@@ -1250,14 +1250,18 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     system's `prefers-color-scheme`, not Furo's `data-theme`, so a dark Furo on a light system showed a bright week.
     The build renders it twice (`--svg-theme light|dark` into `docs/_generated/`) and the page shows Furo's
     `only-light` / `only-dark` image; the README keeps `docs/office-hours.svg` (theme auto) for GitHub.
-  - **Mermaid diagrams, rendered once and committed (decided 2026-11-22, the user's choice):** a renderer of our own
-    (mermaid-cli: about 200 npm packages, 484 MB, plus Chrome) was too heavy, and rendering on every build would make
-    it depend on a service. `docs/diagrams/<name>.mmd` is the source; `mise run docs:diagrams`
-    (`docs/diagrams/render.sh`) asks mermaid.ink for `<name>-light.svg` and `<name>-dark.svg` (theme `default` and
-    `dark`), each starting with a comment holding the source's digest, and they are committed. The docs build and CI
-    need neither network nor dependencies; `TestDiagramsAreRendered` fails when a `.mmd` changed and its SVGs weren't
-    rendered again. Pages show them with `only-light` / `only-dark`; readers load nothing from mermaid.ink. The
-    service only sees the diagrams, which are public in the repository anyway.
+  - **PlantUML diagrams, rendered once and committed (decided 2026-11-28, the user's choice; Mermaid from
+    2026-11-22):** `docs/diagrams/<name>.puml` is the source; `mise run docs:diagrams` (`docs/diagrams/render.sh`)
+    renders `<name>-light.svg` and `<name>-dark.svg` with a local `plantuml` (Java and Graphviz; no server), dark
+    with `-DDARK=1`, which the source reads with `!ifdef`. Each SVG starts with a comment holding the source's
+    digest, and they are committed; the docs build and CI need neither PlantUML nor network, and
+    `TestDiagramsAreRendered` fails when a `.puml` changed and its SVGs weren't rendered again. Pages show them with
+    `only-light` / `only-dark`. The diagrams use Inter (the docs' text font), which must be installed where they are
+    rendered, since PlantUML lays out with its metrics; the SVGs name Helvetica, Arial and sans-serif as fallbacks.
+    Switched because the lifecycle diagram needs a Z (the catalog's row, publish down to the store, the consumer's
+    row) with `linetype ortho`: Mermaid's default layout drops a row's direction when an arrow points at one of its
+    boxes, and its ELK layout isn't bundled. Before Mermaid, mermaid-cli (about 200 npm packages, 484 MB, plus
+    Chrome) was rejected as too heavy.
 - Deploy: `.github/workflows/pages.yml` publishes `dist/pages` (docs, playground under `playground/`) on pushes to `master` (SHA-pinned
   `upload-pages-artifact`/`deploy-pages`). Live at <https://iilei.github.io/canned-schedules/> since 2026-10-25 (Pages source "GitHub Actions", HTTPS
   enforced).

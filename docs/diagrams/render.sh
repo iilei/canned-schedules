@@ -1,28 +1,31 @@
 #!/bin/sh
-# Renders docs/diagrams/<name>.mmd to <name>-light.svg and <name>-dark.svg next to it (mise run docs:diagrams), with
-# mermaid.ink, and records the source's digest in each file, so a test notices a diagram that changed without being
-# rendered again. Run it after editing a diagram and commit the SVGs: the docs build itself needs no network. The
-# service sees only the diagrams, which are public in this repository anyway.
+# Renders docs/diagrams/<name>.puml to <name>-light.svg and <name>-dark.svg next to it (mise run docs:diagrams) with a
+# local PlantUML (it needs Java and Graphviz; no server): dark with -DDARK=1, which the source reads with !ifdef. The
+# first line of each records the source's digest, so a test notices a diagram that changed without being rendered
+# again. Run it after editing a diagram and commit the SVGs: the docs build itself needs neither PlantUML nor network.
+# The diagrams use Inter, the docs' text font, so it must be installed where they are rendered (PlantUML lays out
+# with its metrics); the SVGs then name fallbacks of similar width for readers without it.
 set -eu
 
+command -v plantuml >/dev/null || { echo "docs:diagrams: plantuml isn't installed (it needs Java and Graphviz)" >&2; exit 2; }
+fc-list Inter | grep -q . || { echo "docs:diagrams: the Inter font isn't installed" >&2; exit 2; }
 dir=docs/diagrams
-for src in "$dir"/*.mmd; do
-  name=$(basename "$src" .mmd)
+for src in "$dir"/*.puml; do
+  name=$(basename "$src" .puml)
   digest=sha256:$(sha256sum "$src" | cut -d' ' -f1)
-  code=$(base64 < "$src" | tr -d '\n' | tr '+/' '-_' | tr -d '=')
+  version=$(plantuml -version | head -1 | cut -d' ' -f1-3)
   for theme in light dark; do
-    mermaid=default
-    [ "$theme" = dark ] && mermaid=dark
+    define=
+    [ "$theme" = dark ] && define=-DDARK=1
     out=$dir/$name-$theme.svg
     tmp=$(mktemp)
-    curl --fail --silent --show-error --max-time 60 --output "$tmp" "https://mermaid.ink/svg/$code?theme=$mermaid"
-    # The digest goes first; the icon font's @import goes (the diagrams use no icons, and an image loads nothing).
+    # shellcheck disable=SC2086 # $define is empty or one word
+    plantuml -tsvg -pipe $define < "$src" > "$tmp"
     {
-      printf '<!-- %s.mmd %s, rendered by mise run docs:diagrams (mermaid.ink, theme %s) -->\n' "$name" "$digest" "$mermaid"
-      sed 's#<style xmlns="http://www.w3.org/1999/xhtml">@import url("[^"]*");</style>##' "$tmp"
+      printf '<!-- %s.puml %s, rendered by mise run docs:diagrams (%s, %s) -->\n' "$name" "$digest" "$version" "$theme"
+      sed 's/font-family="Inter"/font-family="Inter, Helvetica, Arial, sans-serif"/g' "$tmp"
     } > "$out"
     rm -f "$tmp"
-    grep -q '@import' "$out" && { echo "docs:diagrams: $out still imports something" >&2; exit 2; }
   done
   printf 'rendered %s\n' "$name"
 done

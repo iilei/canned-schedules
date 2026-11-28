@@ -155,12 +155,12 @@ func checkFrontmatter(t *testing.T, front string) {
 	}
 }
 
-// TestDiagramsAreRendered keeps the docs' diagrams in step with their sources: each docs/diagrams/<name>.mmd has a
+// TestDiagramsAreRendered keeps the docs' diagrams in step with their sources: each docs/diagrams/<name>.puml has a
 // light and a dark SVG whose first line names the source's digest. Render them again with: mise run docs:diagrams.
 func TestDiagramsAreRendered(t *testing.T) {
 	t.Parallel()
 
-	sources, err := filepath.Glob("../../docs/diagrams/*.mmd")
+	sources, err := filepath.Glob("../../docs/diagrams/*.puml")
 	if err != nil || len(sources) == 0 {
 		t.Fatalf("no diagrams in docs/diagrams (%v)", err)
 	}
@@ -168,7 +168,7 @@ func TestDiagramsAreRendered(t *testing.T) {
 	for _, src := range sources {
 		sum := sha256.Sum256([]byte(readFile(t, src)))
 		want := filepath.Base(src) + " sha256:" + hex.EncodeToString(sum[:]) + ","
-		name := strings.TrimSuffix(src, ".mmd")
+		name := strings.TrimSuffix(src, ".puml")
 
 		for _, theme := range []string{"light", "dark"} {
 			first, _, _ := strings.Cut(readFile(t, name+"-"+theme+".svg"), "\n")

@@ -76,7 +76,7 @@ does the routine work:
    adds `schedules/<name>.canned-schedule.md`, reviews it again and records the file's digest.
 4. **Merge:** a maintainer merges. The catalog's history is its git history.
 5. **Publish:** on the default branch, the bot renders the merged file again and uploads it with its outputs,
-   provenance and checksums to Artifactory or S3. A file that changed after its review is still published, marked
+   provenance and checksums to Artifactory, S3 or another Git repository. A file that changed after its review is still published, marked
    as not reviewed.
 6. **Consume:** a consumer repo fetches the newest publish and checks its digest. The JSON's transitions come with
    ready-made cron expressions, and the state ids map to capacities that stay with the infrastructure (the AWS
