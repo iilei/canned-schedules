@@ -1,0 +1,63 @@
+@startuml
+' The path of a schedule, as on the docs' start page. docs/diagrams/render.sh renders it twice: light, and with
+' -DDARK=1 dark, for Furo's two themes.
+!ifdef DARK
+!$text = "#e6e6e8"
+!$box = "#26282c"
+!$frame = "#1b1c1f"
+!$border = "#6b6e75"
+!$arrow = "#a0a3a9"
+!else
+!$text = "#1c1c22"
+!$box = "#f4f4f5"
+!$frame = "#ffffff"
+!$border = "#8a8d94"
+!$arrow = "#5c5f66"
+!endif
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultTextAlignment center
+skinparam ranksep 130
+skinparam nodesep 110
+skinparam defaultFontName Inter
+skinparam defaultFontSize 15
+skinparam defaultFontColor $text
+skinparam ArrowColor $arrow
+skinparam ArrowFontColor $text
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BackgroundColor $box
+  BorderColor $border
+  FontColor $text
+  RoundCorner 6
+}
+skinparam database {
+  BackgroundColor $box
+  BorderColor $border
+  FontColor $text
+}
+skinparam frame {
+  BackgroundColor $frame
+  BorderColor $border
+  FontColor $text
+  FontStyle normal
+}
+rectangle "Playground\n<i>write, see the week</i>" as playground
+frame "Schedule catalog · the bot checks every step" {
+  rectangle "Issue" as issue
+  rectangle "Merge request" as mr
+  database "Default branch" as main
+}
+database "Artifactory,\nS3 or Git" as store
+rectangle "Consumer\n<i>Terraform</i>" as consumer
+rectangle "Cloud\n<i>scheduled actions</i>" as cloud
+
+playground -right-> issue : propose
+issue -right-> mr : approve\nby label
+mr -right-> main : merge
+main --> store : publish
+store -right-> consumer : fetch
+consumer -right-> cloud : apply
+playground -[hidden]down- store
+@enduml

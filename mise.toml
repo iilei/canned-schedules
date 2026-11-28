@@ -269,7 +269,7 @@ description = "Build the documentation site into dist/docs: Sphinx, Furo and MyS
 run = "sh docs/build.sh"
 
 [tasks."docs:diagrams"]
-description = "Render the docs' mermaid diagrams (docs/diagrams/*.mmd) to light and dark SVGs with mermaid.ink; commit them"
+description = "Render the docs' PlantUML diagrams (docs/diagrams/*.puml) to light and dark SVGs with a local plantuml; commit them"
 run = "sh docs/diagrams/render.sh"
 
 [tasks."pages:build"]
