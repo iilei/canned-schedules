@@ -54,29 +54,37 @@ the label when it is missing.
 
 ## How it fits together
 
-Schedules are proposed as issues, kept in a catalog repo, published as versions, and consumed by pinned version:
+A schedule goes from a sentence in the playground to scheduled actions in the cloud. Every step checks it with the
+same flags, and the bot (the [companion](https://github.com/iilei/canned-schedules-companion), running as CI jobs)
+does the routine work:
 
 :::{image} diagrams/fits-together-light.svg
-:alt: Schedules are proposed as issues, kept in a catalog repo, published as versions and consumed by pinned version
+:alt: From the playground to an issue, approval by label, the bot's merge request, the merge, publishing and Terraform
 :class: only-light
 :::
 
 :::{image} diagrams/fits-together-dark.svg
-:alt: Schedules are proposed as issues, kept in a catalog repo, published as versions and consumed by pinned version
+:alt: From the playground to an issue, approval by label, the bot's merge request, the merge, publishing and Terraform
 :class: only-dark
 :::
 
-1. **Propose:** someone opens an issue from the template, or proposes the schedule from a team's playground. The
-   issue workflow checks the proposal and keeps one comment with the report and, for a valid schedule, the preview.
-2. **Catalog:** once approved, the proposal becomes `schedules/<name>.canned-schedule.md` in a catalog repo. CI and
-   the pre-commit hook check it; `schedule:render` writes the outputs. [`examples/consumer`](https://github.com/iilei/canned-schedules/tree/master/examples/consumer) has
-   both steps ready to copy.
-3. **Publish:** your pipeline's part. The outputs are plain files, so a git tag with release assets, an Artifactory
-   generic repository, or both work. Publish the JSON at least; diffing its `base` and `week` against the previous
-   version tells consumers whether the schedule itself changed.
-4. **Consume:** infrastructure code pins a catalog version, reads the schedule's JSON and maps its state ids to
-   capacities that stay with the infrastructure (the AWS recipes are under [Output](output.md)). Docs
-   use the SVG previews or the [Sphinx kit](sphinx.md).
+1. **Write:** the requester writes the schedule in the catalog's [playground](playground.md), which shows the week
+   while they type. The checker runs in the browser, so nothing leaves it.
+2. **Propose:** they open it as an issue (or from an issue template). The bot answers with one comment: the report
+   and, for a valid schedule, the week as text and as a picture.
+3. **Approve:** an approver adds the label `Schedule approved`. The bot turns the issue into a merge request that
+   adds `schedules/<name>.canned-schedule.md`, reviews it again and records the file's digest.
+4. **Merge:** a maintainer merges. The catalog's history is its git history.
+5. **Publish:** on the default branch, the bot renders the merged file again and uploads it with its outputs,
+   provenance and checksums to Artifactory or S3. A file that changed after its review is still published, marked
+   as not reviewed.
+6. **Consume:** a consumer repo fetches the newest publish and checks its digest. The JSON's transitions come with
+   ready-made cron expressions, and the state ids map to capacities that stay with the infrastructure (the AWS
+   recipes are under [Output](output.md)).
+7. **Apply:** Terraform turns each transition into a scheduled action, for example of an Auto Scaling group.
+
+[Self-hosted catalog](self-hosted-catalog.md) sets all of this up step by step; [`examples/consumer`](https://github.com/iilei/canned-schedules/tree/master/examples/consumer)
+is a smaller setup without the bot. Docs use the SVG previews or the [Sphinx kit](sphinx.md).
 
 :::{toctree}
 :caption: Write and check
