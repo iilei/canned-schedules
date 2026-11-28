@@ -1,39 +1,12 @@
 flowchart LR
-  requester(["Requester"])
-  approver(["Approver"])
-  maintainer(["Maintainer"])
-
-  subgraph browser["Browser · nothing leaves it"]
-    playground["Playground<br/>the checker as WebAssembly,<br/>with the catalog's flags"]
+  playground["Playground<br/><i>write, see the week</i>"]
+  subgraph catalog["Schedule catalog · the bot checks every step"]
+    direction LR
+    issue["Issue"] -->|"approve by label"| mr["Merge request"] -->|"merge"| main[("Default branch")]
   end
+  store[("Artifactory or S3")]
+  consumer["Consumer<br/><i>Terraform</i>"]
+  cloud["Cloud<br/><i>scheduled actions</i>"]
 
-  subgraph catalog["Schedule catalog · GitLab or GitHub · the bot runs as CI jobs"]
-    direction TB
-    issue["Issue<br/>the schedule as Markdown<br/><i>bot: report, text form, SVG</i>"]
-    mr["Merge request<br/>adds schedules/slug.canned-schedule.md<br/><i>bot: review, records the digest</i>"]
-    main[("Default branch<br/>schedules/ · canned-schedules.args<br/><i>bot: publish, renders again</i>")]
-    issue -->|"label Schedule approved<br/><i>bot: promote</i>"| mr
-    mr -->|"merge"| main
-  end
-
-  subgraph store["Artifactory or S3"]
-    files[("slug/mr-digest/<br/>.md · .json · .svg · .txt<br/>provenance · manifest")]
-  end
-
-  subgraph consumer["Consumer repo"]
-    direction TB
-    fetch["fetch the newest publish<br/>check its digest"]
-    tf["Terraform<br/>one action per transition,<br/>cron from the JSON"]
-    fetch --> tf
-  end
-
-  cloud["Cloud provider<br/>e.g. ASG scheduled actions"]
-
-  requester -->|"1 · writes, sees the week"| playground
-  playground -->|"2 · opens as issue"| issue
-  approver -->|"3 · approves by label"| issue
-  maintainer -->|"4 · merges"| mr
-  main -->|"5 · uploads"| files
-  main -.->|"triggers"| fetch
-  files -->|"6 · download"| fetch
-  tf -->|"7 · apply"| cloud
+  playground -->|"propose"| issue
+  main -->|"publish"| store -->|"fetch"| consumer -->|"apply"| cloud
