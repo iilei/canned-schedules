@@ -1,12 +1,17 @@
-flowchart LR
-  playground["Playground<br/><i>write, see the week</i>"]
-  subgraph catalog["Schedule catalog · the bot checks every step"]
+flowchart TB
+  subgraph top[" "]
     direction LR
-    issue["Issue"] -->|"approve by label"| mr["Merge request"] -->|"merge"| main[("Default branch")]
+    playground["Playground<br/><i>write, see the week</i>"]
+    subgraph catalog["Schedule catalog · the bot checks every step"]
+      direction LR
+      issue["Issue"] -->|"approve by label"| mr["Merge request"] -->|"merge"| main[("Default branch")]
+    end
+    playground -->|"propose"| catalog
   end
-  store[("Artifactory or S3")]
-  consumer["Consumer<br/><i>Terraform</i>"]
-  cloud["Cloud<br/><i>scheduled actions</i>"]
-
-  playground -->|"propose"| issue
-  main -->|"publish"| store -->|"fetch"| consumer -->|"apply"| cloud
+  subgraph bottom[" "]
+    direction LR
+    store[("Artifactory or S3")] -->|"fetch"| consumer["Consumer<br/><i>Terraform</i>"] -->|"apply"| cloud["Cloud<br/><i>scheduled actions</i>"]
+  end
+  top -->|"publish"| bottom
+  style top fill:none,stroke:none
+  style bottom fill:none,stroke:none
