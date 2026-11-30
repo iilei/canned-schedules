@@ -27,7 +27,7 @@ preflight page's `on-call-roster` preset.
 The roster is a Markdown file in the project. GitLab shows the schedule directives as plain quotes, which is all a
 reader needs.
 
-![The roster file in GitLab, viewed by Caelum](01-roster-in-gitlab.jpg)
+![The roster file in GitLab, viewed by Caelum](01-roster-in-gitlab.jpg){width="100%"}
 
 ## 2. Caelum opens it in the playground
 
@@ -36,7 +36,7 @@ the options says so, and the States panel is locked to the roster's people). Wit
 marks Caelum's Monday shift with stripes, the transition table marks "MON 12:00 → Caelum Marrowind", and the
 status bar says: line 23, Caelum, MON 12:00–18:00, all 6 h effective.
 
-![The roster in the playground, Caelum's Monday shift highlighted](02-roster-in-playground.jpg)
+![The roster in the playground, Caelum's Monday shift highlighted](02-roster-in-playground.jpg){width="100%"}
 
 ## 3. Caelum swaps the two shifts
 
@@ -45,7 +45,7 @@ redraws as Caelum types, and the status line still says "Valid: ready to propose
 `on-call-roster`, the button reads **Propose change**. A click copies the roster to the clipboard and opens GitLab's
 editor in a new tab; the note under the button says to paste it there.
 
-![The swapped roster in the playground](03-swapped-in-playground.jpg)
+![The swapped roster in the playground](03-swapped-in-playground.jpg){width="100%"}
 
 ## 4. Caelum commits to a new branch
 
@@ -54,14 +54,14 @@ stored file, so the playground can't fill it in through the link, as it does for
 push to `main`, GitLab asks for a branch and offers a merge request. The commit message and branch name are
 Caelum's own: GitLab doesn't let a link set them.
 
-![The commit dialog: a new branch and a merge request](04-commit-to-a-branch.jpg)
+![The commit dialog: a new branch and a merge request](04-commit-to-a-branch.jpg){width="100%"}
 
 ## 5. Caelum asks Dervla for a review
 
 On the new merge request form, Caelum says what the swap is and picks Dervla as the reviewer, since a swap needs
 the other person's agreement.
 
-![The new merge request with Dervla as reviewer](05-merge-request-with-reviewer.jpg)
+![The new merge request with Dervla as reviewer](05-merge-request-with-reviewer.jpg){width="100%"}
 
 ## 6. The bot checks the roster
 
@@ -70,20 +70,20 @@ The merge request pipeline runs the companion's merge request review. It checks 
 report and the week as text, and sets the `Schedule` label. The bot would also rename a merge request with a default
 title after the schedule; Caelum's title stays as written.
 
-![The bot's review note, the week as text and the Schedule label](06-bot-review.jpg)
+![The bot's review note, the week as text and the Schedule label](06-bot-review.jpg){width="100%"}
 
 ## 7. Dervla approves
 
 Dervla signs in, sees the review request, checks the week in the bot's note and approves.
 
-![The merge request approved by Dervla](07-approved-by-dervla.jpg)
+![The merge request approved by Dervla](07-approved-by-dervla.jpg){width="100%"}
 
 ## 8. Merged
 
 Dervla merges. `main` now has Caelum from 18:00 to midnight and Dervla from 12:00 to 18:00 on Monday, and the
 pipeline on `main` publishes the playground again, so its catalog stays current.
 
-![The roster on main after the merge](08-merged-on-main.jpg)
+![The roster on main after the merge](08-merged-on-main.jpg){width="100%"}
 
 ## Things this story shows
 

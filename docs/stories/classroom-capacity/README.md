@@ -33,7 +33,7 @@ With the cursor on line 18, the week marks the webinar with stripes and the tran
 ("WED 15:00 → Maximum"); the status bar says it is all 2 h effective. The playground checks with the catalog's flags,
 so "Valid: ready to propose" means CI will agree.
 
-![The draft in the playground, the Wednesday webinar highlighted](01-draft-in-playground.jpg)
+![The draft in the playground, the Wednesday webinar highlighted](01-draft-in-playground.jpg){width="100%"}
 
 ## 2. An issue, and the bot's preview
 
@@ -42,7 +42,7 @@ the issue is submitted, the issue preview checks it with the same flags and keep
 the week as text, with links to the SVG and all files. It sets the `Schedule` label, which means "holds a valid
 schedule". An edit to the issue updates the comment in place.
 
-![The issue with the bot's preview](02-issue-with-preview.jpg)
+![The issue with the bot's preview](02-issue-with-preview.jpg){width="100%"}
 
 ## 3. A maintainer approves
 
@@ -51,7 +51,7 @@ role, so that permission is the approval. The promotion workflow checks the text
 `canned-schedules/issue-16` and links the pull request to the issue: it shows under "Development", and the timeline
 lists the bot's commit.
 
-![The issue after the approval: the label, the bot's commit and the linked pull request](03-approved-with-label.jpg)
+![The issue after the approval: the label, the bot's commit and the linked pull request](03-approved-with-label.jpg){width="100%"}
 
 ## 4. The bot's pull request
 
@@ -59,21 +59,21 @@ The pull request is named after the schedule ("Schedule: Classroom Capacity") an
 opened with the workflow token starts no other workflows, so the review doesn't run on it; the promotion already
 checked the schedule with the catalog's flags.
 
-![The pull request opened by github-actions](04-pull-request-from-the-bot.jpg)
+![The pull request opened by github-actions](04-pull-request-from-the-bot.jpg){width="100%"}
 
 ## 5. The catalog file
 
 One new file, named after the schedule's title: `schedules/classroom-capacity.canned-schedule.md`. Its text is the
 issue's as the author wrote it, explanation included, so the catalog keeps the reason for the hours.
 
-![The file the pull request adds](05-the-catalog-file.jpg)
+![The file the pull request adds](05-the-catalog-file.jpg){width="100%"}
 
 ## 6. Merged, the issue closes
 
 The maintainer merges. GitHub closes the issue "as completed in #17", and the push to `main` publishes the playground
 again.
 
-![The issue, closed by the merge](06-issue-closed-by-the-merge.jpg)
+![The issue, closed by the merge](06-issue-closed-by-the-merge.jpg){width="100%"}
 
 ## 7. The playground knows the schedule
 
@@ -81,7 +81,7 @@ The redeployed playground lists `classroom-capacity` in its catalog. The same sc
 instead of **Propose new schedule**, and the note names the file it replaces, so the next adjustment (a fourth region,
 an exam week) starts here.
 
-![The playground after the merge, offering to propose a change](07-playground-knows-the-schedule.jpg)
+![The playground after the merge, offering to propose a change](07-playground-knows-the-schedule.jpg){width="100%"}
 
 ## Things this story shows
 

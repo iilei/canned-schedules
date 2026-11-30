@@ -1262,6 +1262,15 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     row) with `linetype ortho`: Mermaid's default layout drops a row's direction when an arrow points at one of its
     boxes, and its ELK layout isn't bundled. Before Mermaid, mermaid-cli (about 200 npm packages, 484 MB, plus
     Chrome) was rejected as too heavy.
+  - **Screenshots open at full size (decided 2026-11-30, the user's request):** the stories store their stills larger
+    than the page shows them (the Nighthawks stills as 1512×945 PNG, cut 1:1 from the 1080p recording, slides scaled
+    down) and write them as `![alt](file.png){width="100%"}` (MyST `attrs_inline`; quoted, since an unquoted `100%`
+    is silently dropped). A width makes Sphinx link the image to its file (`html_scaled_image_link`), so without
+    JavaScript a click opens the file in the tab, which the browser fits to the window. `docs/_static/zoom.js` and
+    `zoom.css` turn that link into an overlay as large as the window allows (click, Escape, Enter or Space closes it,
+    focus returns to the link). No naming convention: the displayed file is the big one. sphinxcontrib-images was
+    considered and rejected: a new dependency with jQuery and LightBox2, unchecked with Sphinx 9.1, for an overlay
+    instead of a tab. On GitHub's view of the Markdown the attribute shows as text after the image.
 - Deploy: `.github/workflows/pages.yml` publishes `dist/pages` (docs, playground under `playground/`) on pushes to `master` (SHA-pinned
   `upload-pages-artifact`/`deploy-pages`). Live at <https://iilei.github.io/canned-schedules/> since 2026-10-25 (Pages source "GitHub Actions", HTTPS
   enforced).

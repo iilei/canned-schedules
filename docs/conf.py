@@ -43,9 +43,9 @@ html_theme_options = {
     },
 }
 html_static_path = ["_static"]
-html_js_files = ["legacy-links.js"]
+html_js_files = ["legacy-links.js", "zoom.js"]
 templates_path = ["_templates"]  # base.html: font preloads
-html_css_files = ["fonts.css", "theme.css"]
+html_css_files = ["fonts.css", "theme.css", "zoom.css"]
 # Both from the a11y syntax highlighting project (Furo's default dark style, native, is unrelated to its light one).
 pygments_style = "a11y-light"
 pygments_dark_style = "a11y-dark"
@@ -53,7 +53,7 @@ pygments_dark_style = "a11y-dark"
 extensions = ["myst_parser"]
 # Anchors for headings down to ###, named like GitHub's, so links such as syntax.md#time-and-weekday-rules work.
 myst_heading_anchors = 3
-myst_enable_extensions = ["colon_fence"]
+myst_enable_extensions = ["colon_fence", "attrs_inline"]  # attrs_inline: {width="100%"} on images
 
 # The Sphinx kit, as a team would install it: the extension loads myst_parser, colon_fence and the styles of the
 # schedule admonitions (examples/ are its MyST output).
