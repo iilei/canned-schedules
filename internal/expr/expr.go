@@ -218,8 +218,8 @@ func dayPart(toks []dayToken, i int, src document.Token) (part, int, *diag.Diagn
 func invalidTime(tok document.Token) diag.Diagnostic {
 	if tok.Value == midnightAs24 {
 		return diag.Errorf(tok.Pos, diag.CodeInvalidTime,
-			"24:00 is not a valid time: the end of a range is exclusive, so a range that runs until midnight ends at "+
-				"00:00").WithExample("`21:45` to `00:00`")
+			"there is no 24:00: a range that runs until midnight ends at 00:00, since the end of a range is "+
+				"exclusive").WithExample("`21:45` to `00:00`")
 	}
 
 	return diag.Errorf(tok.Pos, diag.CodeInvalidTime,
