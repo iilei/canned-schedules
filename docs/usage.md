@@ -31,7 +31,7 @@ the document or in flag values and 2 for an unusable command line or environment
 the file, unreadable input, report not writable):
 
 ```text
-schedule.md:9:17: error[invalid-time]: 24:00 is not a valid time: the end of a range is exclusive, so a range that runs until midnight ends at 00:00, e.g. `21:45` to `00:00`
+schedule.md:9:17: error[invalid-time]: there is no 24:00: a range that runs until midnight ends at 00:00, since the end of a range is exclusive; e.g. `21:45` to `00:00`
 ```
 
 `canned-schedules --help` prints the same list.

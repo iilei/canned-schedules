@@ -98,8 +98,8 @@ At midnight a second action switches back to `Medium`. Nobody edited YAML, and e
 ## One more thing: a mistake
 
 In a second issue, Robin writes midnight as `24:00`, as many would. The bot points at it with line and column and
-explains: `24:00` isn't a valid time, because the end of a range is exclusive, so a range that runs until midnight
-ends at `00:00`. The note carries an example to copy.
+explains: there is no `24:00`; a range that runs until midnight ends at `00:00`, since the end of a range is
+exclusive. The note carries an example to copy.
 
 ![The bot's note on the 24:00 mistake](14-midnight-mistake.png){width="100%"}
 
