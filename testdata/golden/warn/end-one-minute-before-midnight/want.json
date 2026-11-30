@@ -1,0 +1,256 @@
+{
+  "schema-version": "2026-11-18",
+  "name": "Schedule-Name",
+  "annotations": {},
+  "constraints": {
+    "states": [
+      "Off",
+      "Minimum",
+      "Medium",
+      "Maximum"
+    ],
+    "sample-interval": 1,
+    "require-base": false,
+    "default-base": "Off",
+    "alert-pattern": null
+  },
+  "base": "Minimum",
+  "week": {
+    "MON": [
+      {
+        "start": "00:00",
+        "end": "22:00",
+        "state": "Minimum"
+      },
+      {
+        "start": "22:00",
+        "end": "23:59",
+        "state": "Medium"
+      },
+      {
+        "start": "23:59",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ],
+    "TUE": [
+      {
+        "start": "00:00",
+        "end": "22:00",
+        "state": "Minimum"
+      },
+      {
+        "start": "22:00",
+        "end": "23:59",
+        "state": "Medium"
+      },
+      {
+        "start": "23:59",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ],
+    "WED": [
+      {
+        "start": "00:00",
+        "end": "22:00",
+        "state": "Minimum"
+      },
+      {
+        "start": "22:00",
+        "end": "23:59",
+        "state": "Medium"
+      },
+      {
+        "start": "23:59",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ],
+    "THU": [
+      {
+        "start": "00:00",
+        "end": "22:00",
+        "state": "Minimum"
+      },
+      {
+        "start": "22:00",
+        "end": "23:59",
+        "state": "Medium"
+      },
+      {
+        "start": "23:59",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ],
+    "FRI": [
+      {
+        "start": "00:00",
+        "end": "22:00",
+        "state": "Minimum"
+      },
+      {
+        "start": "22:00",
+        "end": "23:59",
+        "state": "Medium"
+      },
+      {
+        "start": "23:59",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ],
+    "SAT": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ],
+    "SUN": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Minimum"
+      }
+    ]
+  },
+  "transitions": [
+    {
+      "time": "22:00",
+      "days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "state": "Medium",
+      "cron": {
+        "posix": "0 22 * * 1-5",
+        "aws": "0 22 ? * MON-FRI *"
+      }
+    },
+    {
+      "time": "23:59",
+      "days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "state": "Minimum",
+      "cron": {
+        "posix": "59 23 * * 1-5",
+        "aws": "59 23 ? * MON-FRI *"
+      }
+    }
+  ],
+  "occurrences": [
+    {
+      "dow": "MON",
+      "time": "22:00",
+      "state": "Medium",
+      "cron": {
+        "posix": "0 22 * * 1",
+        "aws": "0 22 ? * MON *"
+      }
+    },
+    {
+      "dow": "MON",
+      "time": "23:59",
+      "state": "Minimum",
+      "cron": {
+        "posix": "59 23 * * 1",
+        "aws": "59 23 ? * MON *"
+      }
+    },
+    {
+      "dow": "TUE",
+      "time": "22:00",
+      "state": "Medium",
+      "cron": {
+        "posix": "0 22 * * 2",
+        "aws": "0 22 ? * TUE *"
+      }
+    },
+    {
+      "dow": "TUE",
+      "time": "23:59",
+      "state": "Minimum",
+      "cron": {
+        "posix": "59 23 * * 2",
+        "aws": "59 23 ? * TUE *"
+      }
+    },
+    {
+      "dow": "WED",
+      "time": "22:00",
+      "state": "Medium",
+      "cron": {
+        "posix": "0 22 * * 3",
+        "aws": "0 22 ? * WED *"
+      }
+    },
+    {
+      "dow": "WED",
+      "time": "23:59",
+      "state": "Minimum",
+      "cron": {
+        "posix": "59 23 * * 3",
+        "aws": "59 23 ? * WED *"
+      }
+    },
+    {
+      "dow": "THU",
+      "time": "22:00",
+      "state": "Medium",
+      "cron": {
+        "posix": "0 22 * * 4",
+        "aws": "0 22 ? * THU *"
+      }
+    },
+    {
+      "dow": "THU",
+      "time": "23:59",
+      "state": "Minimum",
+      "cron": {
+        "posix": "59 23 * * 4",
+        "aws": "59 23 ? * THU *"
+      }
+    },
+    {
+      "dow": "FRI",
+      "time": "22:00",
+      "state": "Medium",
+      "cron": {
+        "posix": "0 22 * * 5",
+        "aws": "0 22 ? * FRI *"
+      }
+    },
+    {
+      "dow": "FRI",
+      "time": "23:59",
+      "state": "Minimum",
+      "cron": {
+        "posix": "59 23 * * 5",
+        "aws": "59 23 ? * FRI *"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "end-one-minute-early",
+      "line": 9,
+      "column": 17,
+      "message": "…",
+      "example": "`22:00` to `00:00`",
+      "excerpt": {
+        "text": "> - `22:00` to `23:59` MON-FRI",
+        "marker": "                ^"
+      }
+    }
+  ]
+}

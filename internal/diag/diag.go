@@ -25,6 +25,7 @@ const (
 	CodeDuplicateBlock        = "duplicate-block"
 	CodeDuplicateName         = "duplicate-name"
 	CodeDuplicateWeekday      = "duplicate-weekday"
+	CodeEndOneMinuteEarly     = "end-one-minute-early"
 	CodeEmptyState            = "empty-state"
 	CodeInvalidFlag           = "invalid-flag"
 	CodeInputFile             = "input-file"

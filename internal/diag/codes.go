@@ -25,8 +25,11 @@ var Codes = []CodeDoc{
 	{CodeDisallowedAlert, "An alert that doesn't match `--error-unless-alert-pattern`.", Error},
 	{CodeInvalidRange, "A STATE item that isn't `` `start` to `end` WEEKDAYS ``, or content other than a list in a " +
 		"STATE block.", Error},
-	{CodeInvalidTime, "A time that isn't `H:MM` or `HH:MM` from `00:00` to `23:59` (`24:00` is rejected).", Error},
+	{CodeInvalidTime, "A time that isn't `H:MM` or `HH:MM` with hours 0-23 and two-digit minutes; there is no " +
+		"`24:00`.", Error},
 	{CodeSampleInterval, "A time that isn't a multiple of `--sample-interval`.", Error},
+	{CodeEndOneMinuteEarly, "A range that ends one minute before the hour (`23:59`): the end is exclusive, so " +
+		"that minute isn't covered; to run until the hour, end at it (`00:00`).", Warn},
 	{CodeInvalidWeekday, "A weekday expression with an unknown or lowercase name, or a broken range or list.", Error},
 	{CodeDuplicateWeekday, "The same weekday written twice in one item (`MON,MON`, `WED-WED`).", Error},
 	{CodeRepeatedWeekday, "A day that an earlier part of the same item already covers (`MON-WED,TUE`); the range " +

@@ -31,13 +31,17 @@ are always allowed.
 - A no-break space (as pasted from word processors) counts as an ordinary space everywhere spaces are allowed. Other
   invisible characters, such as a zero-width space, are errors and are shown escaped (`\u200b`) in messages.
 
+(midnight)=
+
 **Why there is no `24:00`:** in everyday use, midnight is ambiguous. NIST's
 [Times of Day FAQs](https://www.nist.gov/pml/time-and-frequency-division/times-day-faqs) show how "12 a.m." or
 "midnight on Friday" can each mean two different moments. NIST suggests `2400` for the end of a day, or 11:59 p.m. in
 contracts. Schedules settle it without either: midnight has one spelling, `00:00`; a range belongs to the day it starts
 on, so `` `16:00` to `00:00` FRI `` ends where Saturday begins; and since the end is exclusive, the range covers
 Friday up to that moment and nothing beyond. A second spelling for the same moment would bring the ambiguity back, and
-an end a minute early would leave a one-minute gap.
+an end a minute early would leave a one-minute gap. A range that ends at `:59` (`23:59`, `11:59`) therefore gets
+the warning `end-one-minute-early`. A catalog can rule such ends out altogether with `--sample-interval 15` (or 5, 10,
+30): every time must then be a multiple of it, so `23:59` is an error and midnight can only be `00:00`.
 
 The states come from the configuration: `Off`, `Minimum`, `Medium` and `Maximum` by default. A state is anything that
 holds for a stretch of the week, such as a capacity level, a support team or a maintenance mode. To use your own, see
