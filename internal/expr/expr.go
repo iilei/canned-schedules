@@ -2,6 +2,7 @@
 package expr
 
 import (
+	"fmt"
 	"regexp"
 	"slices"
 	"strconv"
@@ -13,12 +14,18 @@ import (
 
 const (
 	minutesPerHour = 60
+	hoursPerDay    = 24
 	// itemTokens is the token count of a well-formed item: code, " to ", code, weekdays.
 	itemTokens = 4
 	// rangeExample is the example shown for a malformed range item.
 	rangeExample = "- `06:00` to `22:00` MON-FRI"
 	// midnightAs24 gets its own message: it's the most likely mistake for "until midnight".
 	midnightAs24 = "24:00"
+	// lastMinute is the minute of an end that falls one minute short of the hour (HH:59): the end is exclusive, so
+	// such a range leaves that minute out, usually by mistake.
+	lastMinute = 59
+	// MinuteGapDocs explains exclusive ends and midnight; the end-one-minute-early warning points there.
+	MinuteGapDocs = "https://iilei.github.io/canned-schedules/syntax.html#midnight"
 )
 
 // Weekdays lists the accepted weekday names, Monday first. The index is the day number used in Range.Days.
@@ -78,6 +85,10 @@ func Parse(item document.Item, sampleInterval int) (Range, diag.List) {
 		return Range{}, diags
 	}
 
+	if r.End%minutesPerHour == lastMinute {
+		diags = append(diags, endOneMinuteEarly(toks[0], toks[2], r.End))
+	}
+
 	days, dayDiags := parseDays(toks[3])
 	if dayDiags.HasErrors() {
 		return Range{}, dayDiags
@@ -85,7 +96,19 @@ func Parse(item document.Item, sampleInterval int) (Range, diag.List) {
 
 	r.Days = days
 
-	return r, dayDiags
+	return r, append(diags, dayDiags...)
+}
+
+// endOneMinuteEarly warns about an end at HH:59: the end is exclusive, so the range stops a minute before the hour
+// and leaves that minute to whatever painted it before (often the base). The example keeps the start as written.
+func endOneMinuteEarly(start, end document.Token, minutes int) diag.Diagnostic {
+	next := (minutes + 1) % (minutesPerHour * hoursPerDay)
+	hour := fmt.Sprintf("%02d:%02d", next/minutesPerHour, next%minutesPerHour)
+
+	return diag.Warnf(end.Pos, diag.CodeEndOneMinuteEarly,
+		"the range ends at %s and leaves out the minute up to %s, since the end of a range is exclusive; to run "+
+			"until %s, end at %s (see %s)", end.Value, hour, hour, hour, MinuteGapDocs).
+		WithExample(fmt.Sprintf("%#q to %#q", start.Value, hour))
 }
 
 // wellFormed checks the token shape: code, " to ", code, whitespace plus weekdays, all on one line.

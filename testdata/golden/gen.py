@@ -148,8 +148,11 @@ def output(base, ranges, annotations=None, name="Schedule-Name", summary=None, w
         "transitions": transitions(week),
         "occurrences": occurrences(week),
         # Message text is not pinned: the golden runner replaces it with "…" before comparing. Positioned warnings
-        # are given as (code, marker[, nth]) and get line, column and excerpt in write(), which knows the input.
-        "warnings": [{"code": w, "message": "…"} if isinstance(w, str) else {"code": w[0], "at": w[1:]}
+        # are given as (code, marker[, nth]) and get line, column and excerpt in write(), which knows the input; a
+        # dict as the last element adds pinned fields such as the example (the exact text to type).
+        "warnings": [{"code": w, "message": "…"} if isinstance(w, str) else
+                     {"code": w[0], "at": tuple(x for x in w[1:] if not isinstance(x, dict)),
+                      **next((x for x in w[1:] if isinstance(x, dict)), {})}
                      for w in warnings],
     })
     return out
@@ -222,7 +225,8 @@ def write(name, md, args=(), want=None, diag=(), preview=None):
                 line, col = (int(x) for x in pos(md, *w["at"]).split(":"))
                 text = md.split("\n")[line - 1]
                 marker = "".join("\t" if ch == "\t" else " " for ch in text[:col - 1]) + "^"
-                want["warnings"][i] = {"code": w["code"], "line": line, "column": col, "message": "…",
+                pinned = {k: v for k, v in w.items() if k not in ("code", "at")}
+                want["warnings"][i] = {"code": w["code"], "line": line, "column": col, "message": "…", **pinned,
                                        "excerpt": {"text": text, "marker": marker}}
         ordered = {}
         for key, value in want.items():
@@ -652,6 +656,27 @@ write(
                 warnings=[("repeated-weekday", "SUN\n")]),
     diag=[("warn", pos(md, "SUN\n"), "repeated-weekday")],
 )
+
+# An end at HH:59 leaves the minute up to the hour out (the end is exclusive): a warning, at the end time. A start at
+# HH:59 is fine.
+md = doc(META, "> [!SCHEDULE-BASE] Minimum\n", "> [!SCHEDULE-STATE] Medium\n> - `22:00` to `23:59` MON-FRI\n")
+write(
+    "warn/end-one-minute-before-midnight",
+    md,
+    want=output("Minimum", [("22:00", "23:59", WD, "Medium")], warnings=[("end-one-minute-early", "23:59", {"example": "`22:00` to `00:00`"})]),
+    diag=[("warn", pos(md, "23:59"), "end-one-minute-early")],
+)
+
+md = doc(META, "> [!SCHEDULE-BASE] Off\n", "> [!SCHEDULE-STATE] Medium\n> - `6:00` to `11:59` SAT,SUN\n")
+write(
+    "warn/end-one-minute-before-the-hour",
+    md,
+    want=output("Off", [("06:00", "11:59", ["SAT", "SUN"], "Medium")], warnings=[("end-one-minute-early", "11:59", {"example": "`6:00` to `12:00`"})]),
+    diag=[("warn", pos(md, "11:59"), "end-one-minute-early")],
+)
+
+md = doc(META, "> [!SCHEDULE-BASE] Off\n", "> [!SCHEDULE-STATE] Medium\n> - `23:59` to `06:00` MON\n")
+write("valid/start-one-minute-before-midnight", md, want=output("Off", [("23:59", "06:00", ["MON"], "Medium")]))
 
 # ---------------------------------------------------------------- errors (no output)
 

@@ -1,0 +1,124 @@
+{
+  "schema-version": "2026-11-18",
+  "name": "Schedule-Name",
+  "annotations": {},
+  "constraints": {
+    "states": [
+      "Off",
+      "Minimum",
+      "Medium",
+      "Maximum"
+    ],
+    "sample-interval": 1,
+    "require-base": false,
+    "default-base": "Off",
+    "alert-pattern": null
+  },
+  "base": "Off",
+  "week": {
+    "MON": [
+      {
+        "start": "00:00",
+        "end": "23:59",
+        "state": "Off"
+      },
+      {
+        "start": "23:59",
+        "end": "00:00",
+        "state": "Medium"
+      }
+    ],
+    "TUE": [
+      {
+        "start": "00:00",
+        "end": "06:00",
+        "state": "Medium"
+      },
+      {
+        "start": "06:00",
+        "end": "00:00",
+        "state": "Off"
+      }
+    ],
+    "WED": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Off"
+      }
+    ],
+    "THU": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Off"
+      }
+    ],
+    "FRI": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Off"
+      }
+    ],
+    "SAT": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Off"
+      }
+    ],
+    "SUN": [
+      {
+        "start": "00:00",
+        "end": "00:00",
+        "state": "Off"
+      }
+    ]
+  },
+  "transitions": [
+    {
+      "time": "23:59",
+      "days": [
+        "MON"
+      ],
+      "state": "Medium",
+      "cron": {
+        "posix": "59 23 * * 1",
+        "aws": "59 23 ? * MON *"
+      }
+    },
+    {
+      "time": "06:00",
+      "days": [
+        "TUE"
+      ],
+      "state": "Off",
+      "cron": {
+        "posix": "0 6 * * 2",
+        "aws": "0 6 ? * TUE *"
+      }
+    }
+  ],
+  "occurrences": [
+    {
+      "dow": "MON",
+      "time": "23:59",
+      "state": "Medium",
+      "cron": {
+        "posix": "59 23 * * 1",
+        "aws": "59 23 ? * MON *"
+      }
+    },
+    {
+      "dow": "TUE",
+      "time": "06:00",
+      "state": "Off",
+      "cron": {
+        "posix": "0 6 * * 2",
+        "aws": "0 6 ? * TUE *"
+      }
+    }
+  ],
+  "warnings": []
+}

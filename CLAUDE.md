@@ -149,7 +149,17 @@ No frontmatter. Everything uses one grammar: an alert whose type is the `SCHEDUL
 - **Ranges are half-open**, `[start, end)`: `00:00` to `06:00` means `[00:00, 06:00)`.
 - **Crossing midnight:** the weekday names the start day. The part after midnight spills into the next day even if
   that day isn't listed (`22:00` to `02:00` FRI covers FRI 22:00 to SAT 02:00).
-- **`24:00` is rejected.** It is the same time as `00:00`. Valid times are `00:00`–`23:59`.
+- **`24:00` is rejected.** It is the same time as `00:00`; the message says "there is no 24:00" and that a range
+  running until midnight ends at `00:00`, since the end is exclusive (two facts, no "because" between them). **Never
+  name `23:59` as the last valid time** in messages, docs or examples: readers then end ranges at `23:59` and leave a
+  one-minute gap. `docs/syntax.md` explains it under the anchor `midnight`, citing NIST's Times of Day FAQs for the
+  ambiguity of midnight (their remedies, `2400` and 11:59 p.m., are what these rules avoid).
+- **`end-one-minute-early` (decided 2026-11-30, the compatible step):** a range whose end is `HH:59` warns at the end
+  time, with the docs link and the example `` `start` to `HH+1:00` `` (start as written). A start at `HH:59` is fine.
+  A safer default `--sample-interval 15` (which makes such ends errors) was agreed as the goal, but it rejects input
+  that is valid today, so it waits for the next breaking change (new `schema-version`); until then the docs recommend
+  setting it in a catalog's args. Fixtures: `warn/end-one-minute-before-midnight`, `warn/end-one-minute-before-the-hour`,
+  `valid/start-one-minute-before-midnight`; `gen.py` can now pin a warning's `example`.
 - **Time format:** `H:MM` or `HH:MM` (decided 2026-10-24): `6:00` and `06:00` are both fine. Hours `0`–`23`, minutes
   always two digits (`6:0` and `006:00` are rejected). The output always uses `HH:MM`.
 - **Start == end means a full 24 h** that spills into the next day: `` `08:00` to `08:00` MON `` covers MON 08:00 to
