@@ -119,6 +119,7 @@ self-hosted-catalog
 playground-links
 stories/shift-swap/README
 stories/classroom-capacity/README
+stories/nighthawks/README
 :::
 
 :::{toctree}

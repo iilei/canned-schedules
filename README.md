@@ -53,8 +53,9 @@ The documentation lives at **[iilei.github.io/canned-schedules](https://iilei.gi
   [the Go library](https://iilei.github.io/canned-schedules/library.html).
 - **Run a catalog:** [the self-hosted catalog](https://iilei.github.io/canned-schedules/self-hosted-catalog.html),
   [links into your playground](https://iilei.github.io/canned-schedules/playground-links.html), with stories of a
-  [shift swap](https://iilei.github.io/canned-schedules/stories/shift-swap/README.html) and a
-  [classroom's capacity](https://iilei.github.io/canned-schedules/stories/classroom-capacity/README.html).
+  [shift swap](https://iilei.github.io/canned-schedules/stories/shift-swap/README.html), a
+  [classroom's capacity](https://iilei.github.io/canned-schedules/stories/classroom-capacity/README.html) and the screen
+  recording [in stills](https://iilei.github.io/canned-schedules/stories/nighthawks/README.html).
 - **Project:** [stability](https://iilei.github.io/canned-schedules/stability.html), [development](https://iilei.github.io/canned-schedules/development.html).
 
 ## License

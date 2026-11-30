@@ -227,4 +227,5 @@ copy. What differs from GitLab:
 The demo repository [`canned-schedules-demo`](https://github.com/iilei/canned-schedules-demo) runs this setup; its
 playground is at <https://iilei.github.io/canned-schedules-demo/>. Follow
 [an issue becoming a capacity schedule](stories/classroom-capacity/README.md) there, with a screenshot of each step: the
-issue preview, the approval label and the pull request the bot opens.
+issue preview, the approval label and the pull request the bot opens. On GitLab, the whole path from the playground
+to Terraform is told [in stills of the screen recording](stories/nighthawks/README.md).
