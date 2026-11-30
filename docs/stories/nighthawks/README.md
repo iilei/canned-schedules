@@ -32,7 +32,11 @@ schedule as a GitHub issue shows it), **Diagnostics** (every problem with its li
 are none), **JSON** (the machine-readable result, with transitions and ready-made cron expressions) and **ASCII** (the
 week as plain text, for terminals, chat and code review).
 
-![The JSON tab: the canonical output](03-json-tab.png){width="100%"}
+With the cursor on line 9 (`` `16:00` to `00:00` MON-THU ``), the playground marks what that line produces: its
+stripes in the week, its row in the transition table, and in the JSON tab the transition at `16:00` on MON to THU
+with both cron forms, `0 16 * * 1-4` (POSIX) and `0 16 ? * MON-THU *` (AWS).
+
+![The JSON tab, with the transition that line 9 causes highlighted](03-json-tab.png){width="100%"}
 
 ## 2. Robin proposes it as an issue
 
