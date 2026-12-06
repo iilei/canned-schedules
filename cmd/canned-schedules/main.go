@@ -20,11 +20,14 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/iilei/canned-schedules/internal/cli"
+	"github.com/iilei/canned-schedules/internal/config"
 	"github.com/iilei/canned-schedules/internal/diag"
+	"github.com/iilei/canned-schedules/internal/editorkit"
 	"github.com/iilei/canned-schedules/internal/files"
 	"github.com/iilei/canned-schedules/internal/report"
 	"github.com/iilei/canned-schedules/internal/schedule"
@@ -41,6 +44,9 @@ const (
 
 const kib = 1 << 10
 
+// dirMode is the mode of directories editor-kit creates.
+const dirMode = 0o755
+
 // maxInputBytes caps the input. GitHub issue bodies are limited to 65,536 characters, so this is generous.
 const maxInputBytes = 256 * kib
 
@@ -52,6 +58,15 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == cli.EditorKitCommand {
+		return runEditorKit(args[1:], stdout, stderr)
+	}
+
+	return runCheck(args, stdout, stderr)
+}
+
+// runCheck checks one schedule file: the command without a subcommand.
+func runCheck(args []string, stdout, stderr io.Writer) int {
 	opts, diags := cli.Parse(args)
 
 	switch {
@@ -120,6 +135,80 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	if _, err := stdout.Write(data); err != nil {
 		return exitInvalid
+	}
+
+	return exitOK
+}
+
+// runEditorKit writes the editor kit for the config the flags describe (canned-schedules editor-kit). Problems go to
+// stderr as a txt report; the files written are listed on stdout.
+func runEditorKit(args []string, stdout, stderr io.Writer) int {
+	ek, diags := cli.ParseEditorKit(args)
+
+	switch {
+	case ek.Check.Help:
+		if err := cli.EditorKitHelp(stdout); err != nil {
+			return exitInvalid
+		}
+
+		return exitOK
+	case ek.Check.Version && !diags.HasErrors():
+		s := buildStamp()
+		fmt.Fprintf(stdout, "canned-schedules %s (%s, %s)\n", s.version, s.commit, s.date)
+
+		return exitOK
+	}
+
+	var cfg *config.Config
+	if !diags.HasErrors() {
+		var more diag.List
+		cfg, more = config.Load(ek.Check.Overrides)
+		diags = append(diags, more...)
+	}
+
+	if len(diags) > 0 {
+		var buf bytes.Buffer
+		if err := report.Render(&buf, report.Build("", nil, diags), "", ""); err == nil {
+			_, _ = stderr.Write(buf.Bytes())
+		}
+	}
+
+	switch {
+	case slices.ContainsFunc(diags, usageProblem):
+		return exitUsage
+	case diags.HasErrors():
+		return exitInvalid
+	}
+
+	kit, err := editorkit.Files(cfg, buildStamp().version)
+	if err != nil {
+		fmt.Fprintln(stderr, diag.Sanitize(err.Error()))
+
+		return exitInvalid
+	}
+
+	names := make([]string, 0, len(kit))
+	for name := range kit {
+		names = append(names, name)
+	}
+
+	slices.Sort(names)
+
+	for _, name := range names {
+		path := filepath.Join(ek.OutputDir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), dirMode); err != nil {
+			fmt.Fprintln(stderr, diag.Sanitize("--output-dir: "+files.Reason(err)))
+
+			return exitUsage
+		}
+
+		if err := files.WriteFile(path, display(path), kit[name]); err != nil {
+			fmt.Fprintln(stderr, diag.Sanitize("--output-dir "+err.Error()))
+
+			return exitUsage
+		}
+
+		fmt.Fprintln(stdout, diag.Sanitize(display(path)))
 	}
 
 	return exitOK

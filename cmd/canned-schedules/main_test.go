@@ -514,3 +514,81 @@ func TestSVGAnnotations(t *testing.T) {
 		t.Errorf("the SVG must list the annotations: %v", err)
 	}
 }
+
+func TestEditorKit(t *testing.T) {
+	t.Parallel()
+
+	dir := filepath.Join(t.TempDir(), "kit")
+	args := []string{
+		"editor-kit", "--output-dir", dir,
+		// A catalog's args file: the check flags are accepted, only the config shapes the kit.
+		"--error-unless-alert-pattern", "(?i)NOTE|TIP", "--sample-interval", "15",
+		"--set-config-at", "states", "--set-config-value", `[{"id":"Nobody","display-name":"Nobody"}]`,
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := run(args, &stdout, &stderr); code != exitOK {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+
+	for _, name := range []string{
+		"README.md", "VERSION", "canned-schedules.vsix", "nano/canned-schedule.nanorc",
+		"vscode/extension.js", "textmate/syntaxes/canned-schedule.tmLanguage.json",
+	} {
+		data, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(name)))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if name == "nano/canned-schedule.nanorc" && !strings.Contains(string(data), "Nobody") {
+			t.Error("the nanorc lacks the config's state")
+		}
+
+		if !strings.Contains(stdout.String(), filepath.FromSlash(name)) {
+			t.Errorf("%s isn't listed on stdout", name)
+		}
+	}
+}
+
+func TestEditorKitErrors(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name, want string
+		args       []string
+		code       int
+	}{
+		{name: "no output dir", args: []string{"editor-kit"}, code: exitUsage, want: "needs --output-dir"},
+		{
+			name: "a schedule file", args: []string{"editor-kit", "--output-dir", "x", basic}, code: exitUsage,
+			want: "reads no schedule file",
+		},
+		{
+			name: "an output flag", args: []string{"editor-kit", "--output-dir", "x", "--svg-output-file", "a.svg"},
+			code: exitInvalid, want: "--svg-output-file: editor-kit writes only the kit",
+		},
+		{name: "a broken config", args: []string{
+			"editor-kit", "--output-dir", "x", "--set-config-at", "states",
+			"--set-config-value", "[]",
+		}, code: exitInvalid, want: "error[config-schema]"},
+		{
+			name: "unpaired override", args: []string{"editor-kit", "--output-dir", "x", "--set-config-at", "states"},
+			code: exitInvalid, want: "must come in pairs",
+		},
+	} {
+		var stdout, stderr bytes.Buffer
+		if code := run(tc.args, &stdout, &stderr); code != tc.code || !strings.Contains(stderr.String(), tc.want) {
+			t.Errorf("%s: exit %d, stderr %q; want %d and %q", tc.name, code, stderr.String(), tc.code, tc.want)
+		}
+
+		if stdout.Len() > 0 {
+			t.Errorf("%s: wrote files: %s", tc.name, stdout.String())
+		}
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"editor-kit", "--help"}, &stdout, &stderr); code != exitOK ||
+		!strings.Contains(stdout.String(), "Usage: canned-schedules editor-kit --output-dir <dir>") {
+		t.Errorf("--help: exit %d, %q", code, stdout.String())
+	}
+}

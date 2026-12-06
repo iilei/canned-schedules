@@ -13,6 +13,7 @@ import (
 	"github.com/iilei/canned-schedules/internal/cli"
 	"github.com/iilei/canned-schedules/internal/config"
 	"github.com/iilei/canned-schedules/internal/diag"
+	"github.com/iilei/canned-schedules/internal/editorkit"
 	"github.com/iilei/canned-schedules/internal/htmlpreview"
 	"github.com/iilei/canned-schedules/internal/linkargs"
 	"github.com/iilei/canned-schedules/internal/render"
@@ -48,6 +49,10 @@ type Result struct {
 	GitHubHTML     string `json:"github-html"`
 	SphinxHTML     string `json:"sphinx-html"`
 	SphinxCSS      string `json:"sphinx-css"`
+	// EditorCSS colours the editor's state bars, EditorMarker finds the directive lines they go on (a JavaScript
+	// regex, flag i); both from the same definitions and config as the editor kit.
+	EditorCSS    string `json:"editor-css"`
+	EditorMarker string `json:"editor-marker"`
 	// File is the catalog file name derived from the schedule's name (schedule.FileName); absent when the document
 	// has errors. A self-hosted playground proposes the schedule under it.
 	File   string         `json:"file,omitempty"`
@@ -102,8 +107,11 @@ func EvaluateSite(src []byte, site, link, args []string, playground bool) Result
 		res.GitHubHTML, _ = htmlpreview.Render(src, cfg, htmlpreview.GitHub)
 		res.SphinxHTML, _ = htmlpreview.Render(src, cfg, htmlpreview.Sphinx)
 		res.SphinxCSS, _ = sphinxkit.CSS(cfg, sphinxkit.Page)
+		res.EditorCSS = editorkit.PageCSS(cfg)
 		res.States = cfg.States
 	}
+
+	res.EditorMarker = editorkit.MarkerJS()
 
 	r := report.Build(fileName, src, diags)
 	res.Report = encode(r)

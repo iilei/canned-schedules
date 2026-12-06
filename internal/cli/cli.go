@@ -160,9 +160,7 @@ func Parse(args []string) (Options, diag.List) {
 		diags = append(diags, diag.Errorf(diag.Pos{}, diag.CodeInvalidFlag,
 			"%d --set-config-at but %d --set-config-value: they must come in pairs", len(p.at), len(p.values)))
 	} else {
-		for i := range p.at {
-			opts.Overrides = append(opts.Overrides, config.Override{Path: p.at[i], Value: p.values[i]})
-		}
+		opts.Overrides = pairs(p)
 	}
 
 	diags = append(diags, asciiSymbols(&opts, p.symbols)...)
@@ -181,6 +179,16 @@ func Parse(args []string) (Options, diag.List) {
 	}
 
 	return opts, diags
+}
+
+// pairs matches the n-th --set-config-at with the n-th --set-config-value; the counts are checked by the caller.
+func pairs(p pending) []config.Override {
+	var out []config.Override
+	for i := range p.at {
+		out = append(out, config.Override{Path: p.at[i], Value: p.values[i]})
+	}
+
+	return out
 }
 
 // Run evaluates one document with parsed options. It returns the output (nil on errors) and all diagnostics.

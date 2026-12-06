@@ -3,10 +3,7 @@ package sphinxkit
 import (
 	"archive/zip"
 	"bytes"
-	"crypto/sha256"
 	_ "embed" // Required for go:embed.
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"io/fs"
 	"path"
@@ -57,9 +54,9 @@ func Kit(src []byte, cfg *config.Config, version string) ([]byte, error) {
 		return nil, fmt.Errorf("sphinx kit: %w", err)
 	}
 
-	digest, err := configDigest(cfg)
+	digest, err := cfg.Digest()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("sphinx kit: %w", err)
 	}
 
 	exampleName := slug(firstLine(example)) + ".md"
@@ -121,18 +118,6 @@ func zipFiles(files map[string][]byte) ([]byte, error) {
 	}
 
 	return buf.Bytes(), nil
-}
-
-// configDigest identifies the effective config (after overrides) the colours come from.
-func configDigest(cfg *config.Config) (string, error) {
-	raw, err := json.Marshal(cfg)
-	if err != nil {
-		return "", fmt.Errorf("sphinx kit: %w", err)
-	}
-
-	sum := sha256.Sum256(raw)
-
-	return "sha256:" + hex.EncodeToString(sum[:]), nil
 }
 
 func firstLine(s string) string {

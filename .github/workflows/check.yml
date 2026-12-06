@@ -62,6 +62,10 @@ jobs:
       # as the CLI.
       - run: mise run test:wasm
 
+      # The editor kit's TextMate grammars and VS Code extension, run with VS Code's own tokenizer on its Markdown
+      # grammar, for the built-in config and an on-call config.
+      - run: mise run editor:test
+
       # The Pages site builds: the playground (WebAssembly, static files) and the documentation, with Sphinx's
       # warnings as errors, so a broken link or reference fails the pull request.
       - run: mise run pages:build

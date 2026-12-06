@@ -8,6 +8,8 @@
 #                           valid, schedule.json, schedule.txt and schedule.svg into out-dir (default
 #                           canned-schedule-report).
 #   pre-commit              Check the staged content of every staged *.canned-schedule.md file.
+#   editor-kit [dir]        Write the editor kit for the catalog's config (nano, VS Code, TextMate) into dir
+#                           (default .editor-support), with the same args as every check.
 #
 # The binary is canned-schedules on PATH, or $CANNED_SCHEDULES. Every call also gets the arguments listed in
 # canned-schedules.args (one per line; blank lines and lines starting with # are skipped), or $CANNED_SCHEDULES_ARGS.
@@ -163,6 +165,21 @@ pre_commit() {
 	return $worst
 }
 
+# editor_kit [dir] writes the editor kit. The subcommand comes first, then the args file's arguments, so the kit is
+# built from the same config as every check.
+editor_kit() {
+	dir=${1:-.editor-support}
+	set -- editor-kit --output-dir "$dir"
+	if [ -f "$args_file" ]; then
+		while IFS= read -r line || [ -n "$line" ]; do
+			case $line in '' | '#'*) continue ;; esac
+			set -- "$@" "$line"
+		done <"$args_file"
+	fi
+	"$cs" "$@" >/dev/null
+	echo "editor kit: $dir (see $dir/README.md)"
+}
+
 cmd=${1:-}
 if [ $# -gt 0 ]; then shift; fi
 
@@ -170,8 +187,9 @@ case $cmd in
 render) render "$@" ;;
 check) check "$@" ;;
 pre-commit) pre_commit "$@" ;;
+editor-kit) editor_kit "$@" ;;
 *)
-	echo "usage: canned-schedule render [file...] | check <file> [out-dir] | pre-commit" >&2
+	echo "usage: canned-schedule render [file...] | check <file> [out-dir] | pre-commit | editor-kit [dir]" >&2
 	exit 2
 	;;
 esac

@@ -132,3 +132,36 @@ func TestEvaluateStates(t *testing.T) {
 		t.Errorf("an invalid override: States = %v, report %s", res.States, res.Report)
 	}
 }
+
+// The editor's state bars take their colours from the same effective config as the week: a palette (the page passes
+// it as a styles override) or the site's states change them on the next evaluation.
+func TestEvaluateEditorBars(t *testing.T) {
+	t.Parallel()
+
+	src := []byte("# Rota\n\n> [!SCHEDULE-STATE] Primary\n> - `08:00` to `16:00` MON-FRI\n")
+	palette := []string{
+		"--set-config-at", "representation.styles.states",
+		"--set-config-value", `[{"symbol": ".", "color": {"light": "#AABBCCDD", "dark": "#11223344"}}]`,
+		"--set-config-at", "states",
+		"--set-config-value", `[{"id":"Off","display-name":"Off"},{"id":"Primary","display-name":"Primary"}]`,
+	}
+
+	res := Evaluate(src, nil, palette)
+	if res.Errors != 0 ||
+		!strings.Contains(res.EditorCSS, ".cm-editor .cs-bar.state-1 { background-color: #AABBCCDD; }") ||
+		!strings.Contains(
+			res.EditorCSS,
+			`:root[data-theme="dark"] .cm-editor .cs-bar.state-1 { background-color: #11223344; }`,
+		) {
+		t.Errorf("errors %d, editor-css:\n%s", res.Errors, res.EditorCSS)
+	}
+
+	if res.EditorMarker == "" || len(res.States) != 2 {
+		t.Errorf("marker %q, states %v", res.EditorMarker, res.States)
+	}
+
+	// With errors in the document, the bars still get their colours: the editor is where the errors get fixed.
+	if res := Evaluate([]byte("no heading\n"), nil, palette); res.EditorCSS == "" || res.EditorMarker == "" {
+		t.Error("an invalid document must keep the editor's bars")
+	}
+}

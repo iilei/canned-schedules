@@ -93,6 +93,7 @@ is a smaller setup without the bot. Docs use the SVG previews or the [Sphinx kit
 playground
 syntax
 usage
+editors
 previews
 error-reports
 examples

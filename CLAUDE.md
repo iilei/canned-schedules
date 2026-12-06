@@ -1327,6 +1327,51 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - Verified end to end with sphinx 9.1.0, furo 2025.12.19, myst-parser 5.1.0: `sphinx-build -W` clean, screenshots in
   light and dark match the page.
 
+## Editor kit (decided and built 2026-12-06)
+
+- **`canned-schedules editor-kit --output-dir <dir> [flags]`, the first subcommand** (`cli.ParseEditorKit`,
+  `runEditorKit` in `main.go`; `fmt` and `toml-to-md` were already planned as subcommands). It writes a nano syntax
+  file, a VS Code extension (`canned-schedules.vsix` and unpacked under `vscode/`, for diffs), a TextMate bundle
+  (`textmate/`, full grammar) and a README, plus `VERSION`. Every file names the tool version and the config's
+  digest (`config.Config.Digest`, shared with the Sphinx kit); same version and config give the same bytes.
+- **The config comes from the same flags as a check** (no config file: the CLI takes no config file paths). The
+  subcommand parses the check's flag set, so a catalog passes `canned-schedules.args` unchanged; `--set-config-*` and `--ascii-symbols` shape the kit, the other evaluation flags are accepted without
+  effect, output flags of a check are `invalid-flag`, a file argument is `invalid-args`.
+- **Nothing hand-maintained:** directives from `document.Namespaces` and the kinds, weekdays from `expr.Weekdays`,
+  META keys from `meta.schema.json`, states and colours from the effective config (`internal/editorkit`). A
+  configured state gets `constant.language.state.state-<N>` (index as in the CSS classes); any other BASE or STATE
+  title is `invalid.illegal.unknown-state` (a highlight, not a check; nano shows it red). `24:00` is
+  `invalid.illegal.time`. Scopes end in `.canned-schedule`.
+- **VS Code: an injection into Markdown, not a language of its own:** files stay Markdown with preview and outline.
+  The extension's script paints each state's light/dark colour (with alpha, as in the config) behind its blocks' `>`
+  and its name, like nano's bars; META gets a grey bar.
+  **Generated per catalog, installed locally** (`code --install-extension … --force`), never published: one id
+  (`canned-schedules.editor-kit`) for every catalog, so one kit per profile. No `.vscode/extensions.json`
+  recommendation: VS Code would look for the unpublished id in the marketplace.
+- **nano** reproduces the hand-written nanorc of the Friday Maintenance story (bars from the dark colours blended
+  over the dark background, black or white text by contrast), with `icolor` for case-insensitive parts.
+- **JetBrains:** the `textmate/` bundle (language `canned-schedule` for `*.canned-schedule.md`, the full grammar
+  including `text.html.markdown`). **Unverified in a JetBrains IDE**; `docs/editors.md` says so.
+- **Tests:** `internal/editorkit` (determinism, stamps, the vsix holding `vscode/`, states from the config, nano
+  colours, META keys from the schema), `TestEditorKit*` in `main_test.go`, and `mise run editor:test` (in
+  `check.yml`): `vscode-textmate` and `vscode-oniguruma` (devDependencies of `editor/`) tokenize schedules with both
+  grammars on VS Code's own Markdown grammar (`editor/test/markdown.tmLanguage.json`, MIT, vendored for the test),
+  and the extension script runs against a stand-in for the vscode API. Real nano accepted both generated files and
+  VS Code installed the vsix (checked by hand, 2026-12-06).
+- **CI/CD stays in the companion** (this repo calls no forge API, and `templates/` is taken). Here: the consumer example's `schedule:editor-kit` (writes
+  `.editor-support` with the args file; commit it) and `editor` (nano with the kit's colours), checked by
+  `example:test`. A drift check in a catalog is the companion's (render the kit, `git diff --exit-code`).
+- **The playground's editor has the same bars** (2026-12-06): `editor/src/bars.js` (the VS Code script's rule as a
+  pure function) feeds a CodeMirror `StateField` (`setBars(ids, marker)` on the adapter, a no-op for the plain
+  textarea). The evaluate result carries `editor-css` (`editorkit.PageCSS`: `.cm-editor .cs-bar.state-N` with the
+  light colour, the dark one under `:root[data-theme="dark"]` and for `system` on a dark OS) and `editor-marker`
+  (`editorkit.MarkerJS`, shared with the VS Code extension), also for documents with errors, so palettes, the States
+  panel, link and site flags and the theme toggle recolour the editor like the week. `#editor-styles` holds the CSS;
+  META's grey bar and the bold name are in `style.css`. Tests: `TestEvaluateEditorBars`, `TestPageCSS…`,
+  `editor/test/bars.test.mjs` (in `editor:test`); checked in headless Chrome in light, dark and with Okabe–Ito.
+- **Not built:** MyST highlighting (MyST input is deferred anyway), a published extension, a
+  JetBrains plugin.
+
 ## Licence and releases (decided 2026-10-25)
 
 - **Licence: FSL-1.1-ALv2** (`LICENSE.md`, the fsl.software template, unchanged except the copyright line): any use,
@@ -1673,6 +1718,7 @@ GitLab right after the composite action). Items 2–4 are also the **criteria fo
     "Preflight page").
   - `internal/myst`, `internal/sphinxkit`, `assets/`: MyST output and the Sphinx kit (see "Sphinx kit").
   - `internal/canonical`: the canonical form and the text form (see "Schedule files and generated outputs").
+  - `internal/editorkit`: the editor kit (see "Editor kit").
   - `examples/consumer/`, `examples/test-consumer.sh`: the setup for repos that use the tool (same section).
   - `examples/aws/`, `examples/test-aws.sh`: the AWS recipes as working files, tested against an emulator.
   - `templates/`: the repo-baked templates (`markdown-gfm.tmpl`, `schedule-svg.tmpl`, `schedule-ascii.tmpl`,

@@ -3,6 +3,8 @@ package config
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -119,6 +121,18 @@ func Load(overrides []Override) (*Config, diag.List) {
 	}
 
 	return cfg, diags
+}
+
+// Digest identifies the effective config (after overrides), for the files generated from it.
+func (c *Config) Digest() (string, error) {
+	raw, err := json.Marshal(c)
+	if err != nil {
+		return "", fmt.Errorf("config digest: %w", err)
+	}
+
+	sum := sha256.Sum256(raw)
+
+	return "sha256:" + hex.EncodeToString(sum[:]), nil
 }
 
 // State returns the state whose id matches name case-insensitively.

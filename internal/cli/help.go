@@ -112,7 +112,8 @@ func Help(w io.Writer) error {
 	var b strings.Builder
 
 	b.WriteString("canned-schedules checks a weekly schedule written in Markdown\nand prints its canonical " +
-		"JSON.\n\nUsage: canned-schedules [flags] schedule.md\n")
+		"JSON.\n\nUsage: canned-schedules [flags] schedule.md\n       canned-schedules editor-kit --output-dir <dir> [flags]\n" +
+		"       (editor support for nano, VS Code and TextMate; see editor-kit --help)\n")
 
 	docs := FlagDocs()
 

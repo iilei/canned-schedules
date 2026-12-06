@@ -92,4 +92,15 @@ run schedule:pre-commit || fail "pre-commit must pass once the fix is staged"
 mise generate git-pre-commit --write --task schedule:pre-commit >/dev/null
 git commit -qm "valid" || fail "the hook must let a valid commit through"
 
+# editor-kit: the kit for the catalog's config, built with the args file like every check.
+printf '%s\n' --set-config-at states --set-config-value '[{"id":"Nobody","display-name":"Nobody"},{"id":"Team-EU","display-name":"Team EU"}]' >>canned-schedules.args
+run schedule:editor-kit >/dev/null || fail "schedule:editor-kit failed"
+for f in README.md VERSION canned-schedules.vsix nano/canned-schedule.nanorc vscode/extension.js \
+	textmate/syntaxes/canned-schedule.tmLanguage.json; do
+	[ -s ".editor-support/$f" ] || fail "the editor kit lacks $f"
+done
+grep -q 'Team-EU' .editor-support/nano/canned-schedule.nanorc || fail "the kit must use the args file's states"
+if grep -q 'Medium' .editor-support/nano/canned-schedule.nanorc; then fail "the args file's states replace the built-in ones"; fi
+git checkout -q canned-schedules.args
+
 echo "examples/consumer: all checks passed"
