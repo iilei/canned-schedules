@@ -1,6 +1,7 @@
 package cannedschedules_test
 
 import (
+	"bytes"
 	"fmt"
 
 	cs "github.com/iilei/canned-schedules"
@@ -108,4 +109,30 @@ func ExampleFileName() {
 	fmt.Println(cs.FileName(r.Output.Name))
 	// Output:
 	// night-shift.canned-schedule.md
+}
+
+// A catalog check builds the kit again with the version the committed kit names and compares, so only a changed
+// config (or another generator) shows as drift.
+func ExampleEditorKit() {
+	committed, _, err := cs.EditorKit(nil, "0.3.9")
+	if err != nil {
+		panic(err)
+	}
+
+	version := cs.EditorKitVersion(committed["VERSION"])
+	opts := &cs.Options{Config: []cs.ConfigOverride{
+		{
+			Path:  "states",
+			Value: `[{"id": "Nobody", "display-name": "Nobody"}, {"id": "Team-EU", "display-name": "Team EU"}]`,
+		},
+	}}
+
+	fresh, diags, err := cs.EditorKit(opts, version)
+	if err != nil || len(diags) > 0 {
+		panic(err)
+	}
+
+	fmt.Println(version, bytes.Equal(committed["nano/canned-schedule.nanorc"], fresh["nano/canned-schedule.nanorc"]))
+	// Output:
+	// 0.3.9 false
 }
