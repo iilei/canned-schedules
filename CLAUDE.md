@@ -432,8 +432,8 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   - **mise's `github:` backend** checks a download against the SHA-256 digest the GitHub API records for the asset,
     then looks for GitHub artifact attestations and SLSA provenance. It doesn't check the GPG signatures. Adding
     `actions/attest-build-provenance` to the release workflow would make every consumer's mise verify provenance.
-  - The example pins `0.3.8`, the first with `editor-kit` (the example's `schedule:editor-kit` needs it) and the
-    playground editor's state bars (`0.3.7` bundled `@codemirror/lint` 6.9.8, `0.3.6` was the first with the warning
+  - The example pins `0.3.9`, the first whose library has `EditorKit` (`0.3.8` was the first with `editor-kit`, which
+    the example's `schedule:editor-kit` needs, and the playground editor's state bars, `0.3.7` bundled `@codemirror/lint` 6.9.8, `0.3.6` was the first with the warning
     `end-one-minute-early`, `0.3.5` the first whose
     playground uses Noto Sans Mono for its code, `0.3.4` the first that
     allows http proposal targets on this machine, `0.3.3` the first
@@ -514,6 +514,13 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
       without it, so a library user never gets different warnings than a CLI run with the same previews.
     - `FileName(name) string` and `FileSuffix`: the catalog file name for a schedule's H1 (`schedule.FileName`), for
       catalog checks such as the companion's merge request review.
+    - `EditorKit(opts, version) (files, diagnostics, error)` and `EditorKitVersion(versionFile)` (decided 2026-12-06,
+      a compatible addition): the editor kit as `canned-schedules editor-kit` writes it (only `opts.Config` shapes
+      it; `version` stamps the files, empty means the module's; anything but a release or `dev` wraps
+      `ErrInvalidOptions`, so a version read from a committed file can't inject text), and the version a kit's
+      `VERSION` names. For the companion's drift check: build again with the committed kit's version and compare,
+      so only a changed config or generator shows. `EditorKitDir` is `.editor-support`.
+      `TestEditorKitMatchesTheCLI` requires the CLI's bytes.
     - `CheckSite(siteJSON) []string`: the problems of a self-hosted playground's `site.json`, empty when the page
       will use it (for tools that write one, such as the companion's `playground build`).
     - `Result`: `Output *Output` (nil on errors), `Diagnostics`, `Valid()`, `HasDirectives()` (whether the text
