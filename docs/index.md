@@ -120,6 +120,7 @@ playground-links
 stories/shift-swap/README
 stories/classroom-capacity/README
 stories/nighthawks/README
+stories/friday-maintenance/README
 :::
 
 :::{toctree}
