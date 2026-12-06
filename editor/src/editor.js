@@ -14,6 +14,7 @@ import {
   keymap, lineNumbers,
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
+import { bars } from "./bars.js";
 
 // Colours are CSS variables (web/style.css), so the light/dark toggle needs no reconfiguration.
 const highlight = HighlightStyle.define([
@@ -61,6 +62,34 @@ const markerPlugin = ViewPlugin.define((view) => ({
   decorations: markers.createDeco(view),
   update(u) { this.decorations = markers.updateDeco(u, this.decorations); },
 }), { decorations: (p) => p.decorations });
+
+// State bars: the config's state colours behind the quote markers of each block and behind the state's name (bars.js),
+// coloured by the checker's editor-css (classes cs-bar state-N), so palettes, custom states and the theme toggle
+// apply as in the week. setBars passes the states and the directive pattern after every evaluation.
+const setBars = StateEffect.define();
+const barsField = StateField.define({
+  create: () => ({ ids: [], marker: "", deco: Decoration.none }),
+  update(value, tr) {
+    let { ids, marker } = value;
+    let changed = tr.docChanged;
+    for (const e of tr.effects) {
+      if (e.is(setBars)) {
+        ({ ids, marker } = e.value);
+        changed = true;
+      }
+    }
+    if (!changed) return value;
+    const doc = tr.state.doc;
+    const lines = doc.toString().split("\n");
+    const builder = new RangeSetBuilder();
+    for (const b of bars(lines, ids, marker)) {
+      const from = doc.line(b.line + 1).from;
+      builder.add(from + b.from, from + b.to, Decoration.mark({ class: b.cls }));
+    }
+    return { ids, marker, deco: builder.finish() };
+  },
+  provide: (f) => EditorView.decorations.from(f, (v) => v.deco),
+});
 
 // Lines with diagnostics get a background: errors win over warnings on the same line.
 const setLines = StateEffect.define();
@@ -148,7 +177,7 @@ function createEditor(parent, { doc = "", label = "", onChange = () => {}, onCur
         Prec.high(keymap.of([
           { key: "Enter", run: insertNewlineContinueMarkup },
           { key: "Backspace", run: deleteMarkupBackward },
-        ])), markerPlugin, diagnosticLines, editorSourceLines, theme,
+        ])), markerPlugin, barsField, diagnosticLines, editorSourceLines, theme,
         EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocapitalize: "off" }),
         EditorView.updateListener.of((u) => {
           if (u.docChanged) onChange();
@@ -177,6 +206,12 @@ function createEditor(parent, { doc = "", label = "", onChange = () => {}, onCur
     },
     // spans: [{from, to}] the source lines of the entry under the cursor; no scrolling, the cursor is already there.
     setHighlight(spans) { view.dispatch({ effects: setSourceLines.of(lineMarks(view.state.doc, spans)) }); },
+    // ids: the config's state ids in order; marker: the checker's directive pattern (editor-marker).
+    setBars(ids, marker) {
+      const cur = view.state.field(barsField);
+      if (cur.marker === marker && cur.ids.join("\n") === ids.join("\n")) return;
+      view.dispatch({ effects: setBars.of({ ids, marker }) });
+    },
     setDiagnostics(list) {
       const { diags, lines } = toDiagnostics(view.state.doc, list);
       view.dispatch(setDiagnostics(view.state, diags));

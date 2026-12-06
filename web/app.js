@@ -83,6 +83,7 @@ function createEditor(textarea) {
         onCursor: (fn) => cursorListeners.push(fn),
         focus: () => textarea.focus(),
         selectAll: () => textarea.select(),
+        setBars() {},
         setDiagnostics() {},
         setHighlight() {},
         // Columns from the tool count characters (code points); textarea offsets count UTF-16 units.
@@ -567,6 +568,9 @@ function evaluate() {
 function render(res) {
     // State colours for the Sphinx admonitions come from the same config as the SVG.
     $("state-styles").textContent = res["sphinx-css"] || "";
+    // The editor's state bars, from the same config: states, palette and theme as in the week.
+    $("editor-styles").textContent = res["editor-css"] || "";
+    editor.setBars((res.states || []).map((s) => s.id), res["editor-marker"] || "");
 
     const valid = res.errors === 0;
     state.svg = res.svg || "";

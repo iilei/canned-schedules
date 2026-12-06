@@ -89,3 +89,12 @@ schedule.md:9:17: error[invalid-time]: there is no 24:00: a range that runs unti
 | `--help`    |         | Print this help and exit                                                                                                        |
 | `--version` |         | Print the version and exit                                                                                                      |
 <!-- end generated -->
+
+## Subcommand: editor-kit
+
+`canned-schedules editor-kit --output-dir <dir> [flags]` writes colours for the schedule syntax in nano, VS Code and
+TextMate editors into `<dir>`, for the config the flags describe; see [Editors](editors.md). It takes the same flags
+as a check, so a catalog passes its `canned-schedules.args` unchanged: `--set-config-at` / `--set-config-value` and
+`--ascii-symbols` shape the kit, the other evaluation flags are accepted and have no effect, and output flags of a
+check are an error. It reads no schedule file, lists the files it wrote on stdout, and exits with 1 for an invalid
+config and 2 for an unusable command line.

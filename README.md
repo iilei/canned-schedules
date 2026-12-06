@@ -46,7 +46,7 @@ Read it as: the base state is `Off`, and `Medium` applies on weekdays from 08:00
 
 The documentation lives at **[iilei.github.io/canned-schedules](https://iilei.github.io/canned-schedules/)**, built from [`docs/`](docs):
 
-- **Write and check:** [the syntax](https://iilei.github.io/canned-schedules/syntax.html), [the CLI](https://iilei.github.io/canned-schedules/usage.html),
+- **Write and check:** [the syntax](https://iilei.github.io/canned-schedules/syntax.html), [the CLI](https://iilei.github.io/canned-schedules/usage.html), [editors](https://iilei.github.io/canned-schedules/editors.html),
   [previews](https://iilei.github.io/canned-schedules/previews.html), [error reports](https://iilei.github.io/canned-schedules/error-reports.html), [examples](https://iilei.github.io/canned-schedules/examples.html).
 - **Use the output:** [the JSON](https://iilei.github.io/canned-schedules/output.html), [AWS Auto Scaling](https://iilei.github.io/canned-schedules/aws.html),
   [configuration](https://iilei.github.io/canned-schedules/configuration.html), [schedules in a repo](https://iilei.github.io/canned-schedules/catalog.html), [Sphinx](https://iilei.github.io/canned-schedules/sphinx.html),

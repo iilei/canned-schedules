@@ -2,7 +2,8 @@
 
 The **preflight page** runs the same checker, compiled to WebAssembly, entirely in your browser: start from a preset
 (from a bare "Medium all week" to the full issue template), edit it in a highlighting editor that marks errors and
-warnings on their lines, and see the week as SVG, the issue as GitHub renders it, a Sphinx handbook view with admonitions coloured from the state
+warnings on their lines and paints each block's state colour behind its quote markers and its state's name (from the
+same states, palette and theme as the week, like the [editor kit](editors.md)), and see the week as SVG, the issue as GitHub renders it, a Sphinx handbook view with admonitions coloured from the state
 styles (downloadable as a [Sphinx kit](sphinx.md)), diagnostics that jump to the offending line, the JSON and the ASCII preview
 (downloadable as the [text form](previews.md#text-form)). **States** lets you check against your own states (on-call
 rotations, support levels) instead of the built-in capacity ones, and **Equivalent CLI flags** shows the flags that

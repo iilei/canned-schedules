@@ -24,3 +24,16 @@ run = 'sh scripts/canned-schedule check "$usage_file" "$usage_out_dir"'
 [tasks."schedule:pre-commit"]
 description = "Check the staged content of staged *.canned-schedule.md files (install: mise generate git-pre-commit --task schedule:pre-commit --write)"
 run = "sh scripts/canned-schedule pre-commit"
+
+[tasks."schedule:editor-kit"]
+description = "Write the editor kit (nano, VS Code, TextMate) for this catalog's config into .editor-support; commit it"
+run = "sh scripts/canned-schedule editor-kit .editor-support"
+
+[tasks.editor]
+description = "Edit a schedule in nano, with the colours of the editor kit (.editor-support)"
+usage = '''
+arg "<file>" help="The schedule, e.g. schedules/<name>.canned-schedule.md"
+'''
+# raw: nano needs the terminal to itself; --rcfile reads only this file, so personal nanorc settings stay out
+raw = true
+run = 'nano --rcfile=.editor-support/nano/canned-schedule.nanorc --linenumbers "$usage_file"'

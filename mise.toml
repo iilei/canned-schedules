@@ -230,6 +230,20 @@ fi
 description = "Regenerate the docs' generated sections (flag tables in docs/usage.md, diagnostic codes in docs/error-reports.md) from the code"
 run = "UPDATE_DOCS=1 go test ./internal/cli -run TestDocsReference -count=1"
 
+[tasks."editor:test"]
+description = "Test the editor kit (canned-schedules editor-kit) with VS Code's tokenizer: the TextMate grammars on VS Code's Markdown grammar and the extension's state colours, for the built-in config and an on-call config"
+shell = "sh -c"
+run = '''
+set -eu
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+go run ./cmd/canned-schedules editor-kit --output-dir "$dir/default" >/dev/null
+go run ./cmd/canned-schedules editor-kit --output-dir "$dir/custom" --set-config-at states \
+  --set-config-value '[{"id":"Nobody","display-name":"Nobody"},{"id":"Team-EU","display-name":"Team EU"},{"id":"Team-US","display-name":"Team US"}]' >/dev/null
+npm ci --prefix editor --silent
+KIT_DEFAULT="$dir/default" KIT_CUSTOM="$dir/custom" node --test 'editor/test/*.test.mjs'
+'''
+
 [tasks."web:build"]
 description = "Build the browser preflight page (WebAssembly) into dist/site"
 # Git for Windows' sh on Windows; mise would use cmd there otherwise. Not bash: that can resolve to the WSL launcher.

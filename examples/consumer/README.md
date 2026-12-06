@@ -34,6 +34,11 @@ the same commands. This folder is tested in the canned-schedules CI (`mise run e
   workflow posts, without the links to the uploaded files.
 - `mise run schedule:pre-commit`: checks the staged content of every staged schedule, not the working tree, and names
   each problem by its path in the repo.
+- `mise run schedule:editor-kit`: writes the editor kit for the catalog's config into `.editor-support`: colours for
+  the schedule syntax in nano, VS Code and TextMate editors such as JetBrains IDEs, with the catalog's own states.
+  It reads `canned-schedules.args` like every check, so commit the kit and run the task again when the states
+  change. `.editor-support/README.md` says how to load it (needs canned-schedules 0.3.8 or later).
+- `mise run editor <file>`: opens a schedule in nano with the kit's colours.
 
 None of the tasks talks to GitHub or GitLab. The workflow posts the comment; the tasks only write files.
 
