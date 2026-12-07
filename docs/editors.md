@@ -40,9 +40,11 @@ nano --rcfile=.editor-support/nano/canned-schedule.nanorc schedules/office-hours
 
 Each BASE and STATE block gets a bar in its state's colour down its quote markers (the dark theme's colour, as the
 ASCII preview shows it), the META block a grey one; directives, times, weekdays and META keys get colours of their
-own, and `24:00` turns red. `--rcfile` reads only this file; to keep your own settings, add
-`include "<path>/canned-schedule.nanorc"` to `~/.nanorc` instead. The colours need a terminal with 256 colours. nano
-matches line by line, so a weekday name in prose gets the weekday colour too.
+own. In a list item that starts with a time, what doesn't fit a range turns red: a time without backticks, a
+separator other than `to`, a malformed time or `24:00`. `--rcfile` reads only this file; to keep your own settings,
+add `include "<path>/canned-schedule.nanorc"` to `~/.nanorc` instead. The colours need a terminal with 256 colours.
+nano matches line by line and doesn't know blocks, so a weekday name in prose gets the weekday colour too, and a list
+item in prose that starts with a time can turn red.
 
 ## VS Code
 
@@ -54,22 +56,28 @@ Schedules stay Markdown files, with preview, outline and every other Markdown fe
 the schedule syntax to VS Code's Markdown grammar (an injection), and paints each state's colour from the config, the
 light or the dark one with the theme, behind the quote markers of its blocks and behind its name. Other alerts such
 as `[!NOTE]`, near-misses such as `[!SCHEDUEL-STATE]` and schedules shown in code blocks stay plain Markdown.
+Hovering over a part marked as illegal (see the table below) explains it, with an example and a link to the syntax
+page. It also works in Restricted Mode, so a freshly cloned catalog that VS Code doesn't trust yet shows the colours too:
+its script only reads the open document and draws the bars.
 
 The extension is generated per catalog and not published: install it from the kit. All kits share one extension id
 (`canned-schedules.editor-kit`), so a VS Code profile holds one catalog's kit at a time; `--force` replaces it.
 
 Themes colour the scopes the grammar assigns, for example:
 
-| Part                    | Scope                                                                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `[!` and `]`            | `punctuation.definition.admonition.begin` / `.end`                                                   |
-| `SCHEDULE`              | `entity.name.namespace.schedule`                                                                     |
-| `META`, `BASE`, `STATE` | `entity.name.type.directive`                                                                         |
-| A configured state      | `constant.language.state`, and `constant.language.state.state-<N>` by its place in the config        |
-| Another name            | `invalid.illegal.unknown-state`                                                                      |
-| A META key              | `variable.other.attribute`                                                                           |
-| A range                 | `meta.time-range`, with `constant.other.time`, `keyword.operator.range` and `constant.other.weekday` |
-| `24:00`                 | `invalid.illegal.time`                                                                               |
+| Part                                               | Scope                                                                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `[!` and `]`                                       | `punctuation.definition.admonition.begin` / `.end`                                                   |
+| `SCHEDULE`                                         | `entity.name.namespace.schedule`                                                                     |
+| `META`, `BASE`, `STATE`                            | `entity.name.type.directive`                                                                         |
+| A configured state                                 | `constant.language.state`, and `constant.language.state.state-<N>` by its place in the config        |
+| Another name                                       | `invalid.illegal.unknown-state`                                                                      |
+| A META key                                         | `variable.other.attribute`                                                                           |
+| A range                                            | `meta.time-range`, with `constant.other.time`, `keyword.operator.range` and `constant.other.weekday` |
+| `24:00`, `6:0`, `0600`                             | `invalid.illegal.time`                                                                               |
+| A time without backticks                           | `invalid.illegal.missing-backticks`                                                                  |
+| A separator other than ` to ` (`-`, `until`, `TO`) | `invalid.illegal.separator`                                                                          |
+| Any other item in a STATE block                    | `invalid.illegal.range-item`                                                                         |
 
 Every scope ends in `.canned-schedule`.
 

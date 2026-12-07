@@ -122,6 +122,43 @@ for (const [name, root] of [
     lacks(l, 12, "constant.language.state");
   });
 
+  test(`${name}: the broken part of a range item is marked`, async () => {
+    const src = `# Broken
+
+> [!SCHEDULE-STATE] Medium
+> - 06:00 to \`22:00\` MON
+> - \`06:00\` - \`22:00\` TUE
+> - \`06:00\` until \`22:00\` WED
+> - \`06:00\` TO \`22:00\` THU
+> - \`06:00\`to\`22:00\` FRI
+> - \`6:0\` to \`0600\` SAT
+> - \`06:00\` to \`22:00\`SUN
+> - every day
+> - \`06:00\` to \`22:00\` MON-FRI
+
+> [!SCHEDULE-META]
+> - x-opens: \`6:0\`
+
+- 06:00 standup`;
+    const l = await tokens(process.env.KIT_DEFAULT, root, src);
+    has(l, 3, "06:00", "invalid.illegal.missing-backticks.canned-schedule");
+    has(l, 3, "to", "keyword.operator.range.canned-schedule");
+    has(l, 3, "22:00", "constant.other.time.canned-schedule");
+    has(l, 3, "MON", "constant.other.weekday.canned-schedule");
+    has(l, 4, "-", "invalid.illegal.separator.canned-schedule");
+    has(l, 5, "until", "invalid.illegal.separator.canned-schedule");
+    has(l, 6, "TO", "invalid.illegal.separator.canned-schedule");
+    has(l, 7, "to", "invalid.illegal.separator.canned-schedule");
+    has(l, 8, "6:0", "invalid.illegal.time.canned-schedule");
+    has(l, 8, "0600", "invalid.illegal.time.canned-schedule");
+    has(l, 9, "SUN", "invalid.illegal.separator.canned-schedule");
+    has(l, 10, "every day", "invalid.illegal.range-item.canned-schedule");
+    lacks(l, 11, "invalid.illegal");
+    // only STATE blocks hold ranges: META values and prose lists aren't marked
+    lacks(l, 14, "invalid.illegal");
+    lacks(l, 16, "canned-schedule");
+  });
+
   test(`${name}: other alerts, near-misses, code and prose stay Markdown`, async () => {
     const l = await tokens(process.env.KIT_DEFAULT, root, office);
     for (const n of [15, 16, 18, 21, 24, 25]) {
