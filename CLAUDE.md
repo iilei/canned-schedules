@@ -1350,12 +1350,25 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   configured state gets `constant.language.state.state-<N>` (index as in the CSS classes); any other BASE or STATE
   title is `invalid.illegal.unknown-state` (a highlight, not a check; nano shows it red). `24:00` is
   `invalid.illegal.time`. Scopes end in `.canned-schedule`.
+- **Broken range items are marked (decided 2026-12-07), still a highlight, not a check:** an item shaped like a range
+  but broken gets its broken part marked (`invalid.illegal.missing-backticks` for a bare time, `invalid.illegal.separator`
+  for anything but ` to ` and for a missing space before the weekdays, `invalid.illegal.time` for a malformed time);
+  any other item in a STATE block is `invalid.illegal.range-item`. nano paints a list item that starts with a time red,
+  then a well-formed range back to normal, with the range colours on top; it can't tell blocks apart, so a prose list
+  item starting with a time turns red too.
+- **Hovers in VS Code (decided 2026-12-07), explaining the marks, not checking:** the extension's hover provider
+  explains each part the grammar marks (`internal/editorkit/hover.go`: the texts, and the grammar's own item patterns
+  as JavaScript, so hover and highlight can't disagree), with the footer that `canned-schedules` checks and a docs
+  link. The real checker in VS Code (the WebAssembly, real diagnostics) was considered and left for later: about 10 MB
+  in a committed kit, the catalog's flags needed at runtime, and the kit would become a checker.
 - **VS Code: an injection into Markdown, not a language of its own:** files stay Markdown with preview and outline.
   The extension's script paints each state's light/dark colour (with alpha, as in the config) behind its blocks' `>`
   and its name, like nano's bars; META gets a grey bar.
   **Generated per catalog, installed locally** (`code --install-extension … --force`), never published: one id
   (`canned-schedules.editor-kit`) for every catalog, so one kit per profile. No `.vscode/extensions.json`
-  recommendation: VS Code would look for the unpublished id in the marketplace.
+  recommendation: VS Code would look for the unpublished id in the marketplace. It declares
+  `capabilities.untrustedWorkspaces.supported` and `virtualWorkspaces` (2026-12-07): Restricted Mode disables an
+  undeclared extension, grammar included, so a fresh clone showed no colours; the script only reads the open document.
 - **nano** reproduces the hand-written nanorc of the Friday Maintenance story (bars from the dark colours blended
   over the dark background, black or white text by contrast), with `icolor` for case-insensitive parts.
 - **JetBrains:** the `textmate/` bundle (language `canned-schedule` for `*.canned-schedule.md`, the full grammar

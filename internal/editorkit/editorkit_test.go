@@ -3,6 +3,7 @@ package editorkit
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
 	"io"
 	"slices"
 	"strings"
@@ -109,6 +110,24 @@ func TestVSIXHoldsTheUnpackedExtension(t *testing.T) {
 	if !strings.Contains(string(kit["vscode/package.json"]), `"version": "1.2.3"`) {
 		t.Error("the extension doesn't carry the tool's version")
 	}
+
+	// Restricted Mode disables extensions that don't declare support, grammar included: a fresh clone of a catalog
+	// would show no colours.
+	var pkg struct {
+		Capabilities struct {
+			UntrustedWorkspaces struct {
+				Supported bool `json:"supported"`
+			} `json:"untrustedWorkspaces"`
+			VirtualWorkspaces bool `json:"virtualWorkspaces"`
+		} `json:"capabilities"`
+	}
+	if err := json.Unmarshal(kit["vscode/package.json"], &pkg); err != nil {
+		t.Fatal(err)
+	}
+
+	if !pkg.Capabilities.UntrustedWorkspaces.Supported || !pkg.Capabilities.VirtualWorkspaces {
+		t.Errorf("capabilities %+v, want untrusted and virtual workspaces supported", pkg.Capabilities)
+	}
 }
 
 func TestStatesComeFromTheConfig(t *testing.T) {
@@ -156,6 +175,37 @@ func TestNanoBarsBlendTheDarkColours(t *testing.T) {
 		if !strings.Contains(rc, want) {
 			t.Errorf("missing %q", want)
 		}
+	}
+}
+
+func TestNanoMarksBrokenRanges(t *testing.T) {
+	t.Parallel()
+
+	rc := string(nanorc(load(t), "stamp"))
+
+	// A list item that starts with a time turns red, a well-formed range goes back to normal, and the range colours
+	// paint on top of both, so only what they don't paint stays red. Order matters: later rules win in nano.
+	order := []string{
+		`color normal "[[:blank:]].*"`,
+		"color bold,white,red \"[-*+][[:blank:]]+`?[0-9].*\"",
+		"color normal \"[-*+][[:blank:]]+`([01]?[0-9]|2[0-3]):[0-5][0-9]`[[:blank:]]+to[[:blank:]]+",
+		"color peach \"`([01]?[0-9]|2[0-3]):[0-5][0-9]`\"",
+		"color bold,white,red \"`24:00`\"",
+	}
+
+	at := -1
+
+	for _, want := range order {
+		i := strings.Index(rc, want)
+		if i < 0 {
+			t.Fatalf("missing %q", want)
+		}
+
+		if i <= at {
+			t.Errorf("%q comes too early", want)
+		}
+
+		at = i
 	}
 }
 

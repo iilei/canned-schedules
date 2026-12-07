@@ -17,6 +17,9 @@ import (
 const (
 	suffix = ".canned-schedule"
 
+	includeTime    = "#time"
+	includeWeekday = "#weekday"
+
 	scopeMarkerBegin = "punctuation.definition.admonition.begin" + suffix
 	scopeMarkerEnd   = "punctuation.definition.admonition.end" + suffix
 	scopeNamespace   = "entity.name.namespace.schedule" + suffix
@@ -30,6 +33,9 @@ const (
 	scopeRange       = "meta.time-range" + suffix
 	scopeTime        = "constant.other.time" + suffix
 	scopeBadTime     = "invalid.illegal.time" + suffix
+	scopeNoTicks     = "invalid.illegal.missing-backticks" + suffix
+	scopeBadSep      = "invalid.illegal.separator" + suffix
+	scopeBadItem     = "invalid.illegal.range-item" + suffix
 	scopeTo          = "keyword.operator.range" + suffix
 	scopeWeekday     = "constant.other.weekday" + suffix
 	scopeDaySep      = "punctuation.separator.weekday" + suffix
@@ -50,6 +56,20 @@ const (
 	clock    = `[0-9]{1,2}:[0-9]{2}`
 	goodTime = `(?<![0-9])(?:[01]?[0-9]|2[0-3]):[0-5][0-9](?![0-9])`
 	itemLead = `(?:^|\G)` + ws + `*([-*+])` + ws + `+`
+	// rangeTok is a time as written in a broken item: a code span, or a bare token starting with a digit.
+	rangeTok = "(`[^`]*`|[0-9][^`\\s]*)"
+)
+
+// The range items of a STATE block, shared by the grammar and the VS Code extension's hovers (hover.go), so the hovers
+// explain exactly what the grammar marks. Groups: rangeItem 1 dash, 2 and 4 backticks, 3 start, 5 to, 6 and 8
+// backticks, 7 end, 9 weekdays; looseRangeItem 1 dash, 2 start, 3 to, 4 another separator, 5 end, 6 weekdays,
+// 7 weekdays without a space before them; badItem 1 dash, 2 the item.
+var (
+	rangeItem = itemLead + "(`)" + ws + `*(` + clock + `)` + ws + "*(`)" + ws + `+(to)` + ws + "+(`)" + ws + `*(` +
+		clock + `)` + ws + "*(`)" + `(` + ws + `+.*)$`
+	looseRangeItem = itemLead + rangeTok + `(?:` + ws + `+(to)` + ws + `+|` + ws + `*(.*?)` + ws + `*)` + rangeTok +
+		`(?:(` + ws + `.*)|(\S.*))?$`
+	badItem = itemLead + `(.*\S)`
 )
 
 var (
@@ -158,8 +178,10 @@ func repository(cfg *config.Config) (map[string]rule, error) {
 			document.KindState,
 			&rule{Patterns: []rule{{Include: "#state-name"}}},
 			rule{Include: "#range-item"},
+			rule{Include: "#loose-range-item"},
+			rule{Include: "#bad-item"},
 			rule{Include: "#code-span"},
-			rule{Include: "#weekday"},
+			rule{Include: includeWeekday},
 		),
 		"state-name": {Patterns: states},
 		"meta-item": {
@@ -169,15 +191,40 @@ func repository(cfg *config.Config) (map[string]rule, error) {
 			},
 		},
 		"range-item": {
-			Name: scopeRange,
-			Match: itemLead + "(`)" + ws + `*(` + clock + `)` + ws + "*(`)" + ws + `+(to)` + ws + "+(`)" + ws + `*(` + clock +
-				`)` + ws + "*(`)" + `(` + ws + `+.*)$`,
+			Name:  scopeRange,
+			Match: rangeItem,
 			Captures: map[string]rule{
-				"1": named(scopeList), "2": named(scopeCodeQuote), "3": {Patterns: []rule{{Include: "#time"}}},
+				"1": named(scopeList), "2": named(scopeCodeQuote), "3": {Patterns: []rule{{Include: includeTime}}},
 				"4": named(scopeCodeQuote), "5": named(scopeTo), "6": named(scopeCodeQuote),
-				"7": {Patterns: []rule{{Include: "#time"}}}, "8": named(scopeCodeQuote),
-				"9": {Patterns: []rule{{Include: "#weekday"}}},
+				"7": {Patterns: []rule{{Include: includeTime}}}, "8": named(scopeCodeQuote),
+				"9": {Patterns: []rule{{Include: includeWeekday}}},
 			},
+		},
+		"loose-range-item": {
+			Comment: "an item shaped like a range but broken: the broken part is marked",
+			Name:    scopeRange,
+			Match:   looseRangeItem,
+			Captures: map[string]rule{
+				"1": named(scopeList), "2": {Patterns: []rule{{Include: "#range-time"}}}, "3": named(scopeTo),
+				"4": named(scopeBadSep), "5": {Patterns: []rule{{Include: "#range-time"}}},
+				"6": {Patterns: []rule{{Include: includeWeekday}}}, "7": named(scopeBadSep),
+			},
+		},
+		"range-time": {Patterns: []rule{
+			{
+				Match: "(`)([^`]*)(`)",
+				Captures: map[string]rule{
+					"1": named(scopeCodeQuote),
+					"2": {Patterns: []rule{{Include: includeTime}}},
+					"3": named(scopeCodeQuote),
+				},
+			},
+			{Comment: "times are code spans", Match: `\S+`, Name: scopeNoTicks},
+		}},
+		"bad-item": {
+			Comment:  "a STATE block holds ranges only",
+			Match:    badItem,
+			Captures: map[string]rule{"1": named(scopeList), "2": named(scopeBadItem)},
 		},
 		"time": {Patterns: []rule{
 			{Match: goodTime, Name: scopeTime},

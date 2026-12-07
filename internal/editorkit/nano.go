@@ -54,11 +54,22 @@ func nanorc(cfg *config.Config, stamp string) []byte {
 	line(`icolor bold,#000,%s start="%s%s" end="^[[:blank:]]*$"`, metaBar, nanoQuote,
 		nanoDirective(string(document.KindMeta)))
 	line(`color normal "[[:blank:]].*"`)
-	line("")
 	line("## the schedule's name")
 	line(`color bold,white "^#[[:blank:]].*"`)
 	line("## list dashes")
 	line(`color grey "[[:blank:]]-[[:blank:]]"`)
+	line("## a list item that starts with a time: red, then a well-formed range back to normal; what the colours")
+	line(
+		"## below don't paint stays red: a bare time, a separator other than to (a - too, being after the list dashes)",
+	)
+	line(
+		"## and a malformed time. nano can't tell blocks apart, so a prose list item that starts with a time is red too",
+	)
+	line("color bold,white,red \"[-*+][[:blank:]]+`?[0-9].*\"")
+	line(
+		"color normal \"[-*+][[:blank:]]+`([01]?[0-9]|2[0-3]):[0-5][0-9]`[[:blank:]]+to[[:blank:]]+`([01]?[0-9]|2[0-3]):[0-5][0-9]`[[:blank:]]+[A-Z].*\"",
+	)
+	line("")
 	line("## the title after a marker: the summary; a BASE or STATE title stays red unless it names a configured state")
 	line(`icolor bold,mint "%s.*"`, nanoDirective(string(document.KindMeta)))
 	line(`icolor bold,white,red "%s.*"`, nanoDirective(stateKinds))
@@ -67,9 +78,11 @@ func nanorc(cfg *config.Config, stamp string) []byte {
 	line("## META keys and values")
 	line(`color sky "[[:blank:]]-[[:blank:]]+(schema-version|x-[a-z0-9-]+)[[:blank:]]*:"`)
 	line("color sand \"`[^`]*`\"")
-	line("## ranges: times, the keyword to, weekdays")
+	line("## ranges: the times around to red, then valid times, the keyword to and weekdays on top, so a malformed")
+	line("## time stays red")
+	line("color bold,white,red \"`[^`]*`[[:blank:]]+to[[:blank:]]+`[^`]*`\"")
 	line("color brightblue \"`[[:blank:]]+to[[:blank:]]+`\"")
-	line("color peach \"`[0-9]{1,2}:[0-9]{2}`\"")
+	line("color peach \"`([01]?[0-9]|2[0-3]):[0-5][0-9]`\"")
 	line(`color bold,lime "\<(%s)\>"`, strings.Join(expr.Weekdays, "|"))
 	line("## there is no 24:00: a range that runs until midnight ends at 00:00")
 	line("color bold,white,red \"`24:00`\"")

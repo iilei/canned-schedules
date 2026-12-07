@@ -57,7 +57,16 @@ type packageJSON struct {
 	Categories       []string          `json:"categories,omitempty"`
 	Main             string            `json:"main,omitempty"`
 	ActivationEvents []string          `json:"activationEvents,omitempty"`
+	Capabilities     *capabilities     `json:"capabilities,omitempty"`
 	Contributes      contributes       `json:"contributes"`
+}
+
+// capabilities lets VS Code run the extension in Restricted Mode and in virtual workspaces: its script only reads the
+// open document and draws decorations (no files, settings or processes). Without it, a freshly cloned catalog opens
+// without the grammar too, since Restricted Mode disables the whole extension.
+type capabilities struct {
+	UntrustedWorkspaces map[string]bool `json:"untrustedWorkspaces"`
+	VirtualWorkspaces   bool            `json:"virtualWorkspaces"`
 }
 
 type contributes struct {
@@ -163,6 +172,9 @@ func vscodeFiles(cfg *config.Config, stamp, version string, injection []byte) (m
 		License: "FSL-1.1-ALv2", Engines: map[string]string{"vscode": vscodeEngine},
 		Categories: []string{"Programming Languages"}, Main: "./extension.js",
 		ActivationEvents: []string{"onLanguage:markdown"},
+		Capabilities: &capabilities{
+			UntrustedWorkspaces: map[string]bool{"supported": true}, VirtualWorkspaces: true,
+		},
 		Contributes: contributes{Grammars: []grammarRef{{
 			ScopeName: injectionScope, Path: "./syntaxes/canned-schedule.injection.tmLanguage.json",
 			InjectTo: []string{markdownScope},
@@ -179,12 +191,14 @@ func vscodeFiles(cfg *config.Config, stamp, version string, injection []byte) (m
 	}
 
 	kit := struct {
+		Hover  hoverKit `json:"hover"`
 		Marker string   `json:"marker"`
 		Meta   colors   `json:"meta"`
 		States []colors `json:"states"`
 	}{
 		Marker: MarkerJS(),
 		Meta:   colors{Light: metaBarVSCode, Dark: metaBarVSCode},
+		Hover:  hovers(cfg),
 	}
 
 	for i, s := range cfg.States {
