@@ -410,6 +410,12 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     Keeps going after errors and fails at the end. Deletes the outputs of a source that failed, and (full runs
     only) outputs whose source is gone, but **never a file git tracks**. A plain CLI run still leaves earlier
     outputs alone.
+  - `schedule:watch <file>` (decided 2026-12-11): redraws the coloured ASCII week on every save of the file or the
+    args file and writes the three outputs while it is valid, removing them when it breaks (render's rules). Polls
+    `cksum` every half second, so no watcher tool (`mise watch` would need watchexec in every catalog) and the same on
+    Linux and macOS. No flag: the JSON is written anyway, and live JSON doesn't fit a pane; if one comes, it mirrors
+    the CLI's `--output`. `raw = true`, so Ctrl+C reaches it; mise doesn't pass a plain `kill` on, so
+    `example:test` ends the process tree itself.
   - `schedule:check <file> [out-dir]`: `report.md` (markdown-gfm), `report.json`, `comment.md` (first line the
     marker `<!-- canned-schedules:issue-preview -->`, then the report, and for a valid request the text form in an
     8-tilde fence) and, when valid, `schedule.json`, `schedule.txt` and `schedule.svg` (`--svg-theme auto`, no
