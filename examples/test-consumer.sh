@@ -89,6 +89,44 @@ grep -q '^schedules/team a/on call.canned-schedule.md:1:3: error\[invalid-name\]
 	fail "pre-commit must name the repo path: $(cat "$work/stderr")"
 git add -A
 run schedule:pre-commit || fail "pre-commit must pass once the fix is staged"
+# watch: redraws on every save, writes the outputs while the file is valid and removes them when it breaks.
+waitfor() { # waitfor <what> <condition...>: up to 10 seconds
+	what=$1
+	shift
+	i=0
+	until "$@"; do
+		i=$((i + 1))
+		[ "$i" -lt 50 ] || fail "watch: $what"
+		sleep 0.2
+	done
+}
+rm -f "$schedules.json" "$schedules.svg" "$schedules.txt"
+cp "$schedules.md" "$work/schedule.md"
+run schedule:watch "$schedules.md" >"$work/watch" 2>&1 &
+watcher=$!
+waitfor "no outputs for a valid file" test -f "$schedules.json" -a -f "$schedules.svg" -a -f "$schedules.txt"
+grep -q '^MON ' "$work/watch" || fail "watch must print the week"
+sed 's/MON-FRI/MON-FRI,SAAT/' "$work/schedule.md" >"$schedules.md"
+waitfor "outputs kept after the file broke" test ! -f "$schedules.json"
+waitfor "no diagnostics for the broken file" grep -q 'invalid-weekday' "$work/watch"
+cp "$work/schedule.md" "$schedules.md"
+waitfor "no outputs after the fix" test -f "$schedules.json"
+# Ctrl+C reaches the whole process group in a terminal; here, end the tree from the bottom up.
+pids=
+killtree() {
+	for child in $(pgrep -P "$1"); do killtree "$child"; done
+	pids="$pids $1"
+	kill "$1" 2>/dev/null || :
+}
+gone() {
+	for pid in $pids; do if kill -0 "$pid" 2>/dev/null; then return 1; fi; done
+}
+killtree "$watcher"
+pids=${pids% "$watcher"} # this shell reaps that one itself, with wait
+waitfor "still running after the task ended" gone
+wait "$watcher" 2>/dev/null || :
+cmp -s "$work/schedule.md" "$schedules.md" || fail "watch must leave the source as it was"
+
 mise generate git-pre-commit --write --task schedule:pre-commit >/dev/null
 git commit -qm "valid" || fail "the hook must let a valid commit through"
 
