@@ -1377,8 +1377,9 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   environment variables beyond `NO_COLOR` and `TERM=dumb` (decided with the user: flags are explicit). Git Bash
   (mintty) is a pipe, so plain frames: the docs point to `winpty`.
 - **`--highlight-changes` (decided 2026-12-12, for the short):** cells whose bucket state differs from the last valid
-  week drawn show in reverse video (`render.Changed`, `render.ASCIIMarked`, `cli.ASCIIChanges`; compared per bucket,
-  not per character, since the colour codes would flag whole rows) for **one poll interval** (the user's choice, like
+  week drawn, and the title line when the name or summary changed (the user's request), show in reverse video
+  (`render.Changed`, `render.Marks`, `render.ASCIIMarked`, `cli.ASCIIChanges`; cells compared per bucket, not per
+  character, since the colour codes would flag whole rows) for **one poll interval** (the user's choice, like
   `watch -d`, which holds a highlight for its own interval), then the same frame plain, unless a new frame came
   first. Frames with errors don't count: the next valid week is compared with the last valid one. Only when drawing
   in place (frames printed one after another can't take a highlight back). No separate duration: a longer flash is
@@ -1387,7 +1388,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   passes everything before the file through after the args file's arguments.
 - **Tests:** `TestWatch` (missing file, valid, unchanged content draws nothing, broken keeps the JSON, stop),
   `TestWatchTerminal` (the escape sequences), `TestWatchErrors`, `TestWatchHighlight` (exactly the changed cells, plain
-  frame equal but for the codes, errors in between) and `TestWatchHighlightTurnsPlain` (highlighted, then plain, then
+  frame equal but for the codes, errors in between, a new title alone) and `TestWatchHighlightTurnsPlain` (highlighted, then plain, then
   nothing), and `example:test` through the task.
 
 ## Editor kit (decided and built 2026-12-06)

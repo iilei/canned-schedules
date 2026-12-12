@@ -280,6 +280,16 @@ func TestWatchHighlight(t *testing.T) {
 	if _, plain := wt.frame(src, nil); plain == "" {
 		t.Error("the fix isn't compared with the last valid week")
 	}
+
+	// A new title alone: the title line in reverse video, no cell.
+	body, plain = wt.frame(bytes.Replace(src, []byte("# High Demand"), []byte("# Extra High Demand"), 1), nil)
+	if first, _, _ := strings.Cut(body, "\n"); first != "\x1b[7mExtra High Demand\x1b[0m" {
+		t.Errorf("title line %q, want it in reverse video", first)
+	}
+
+	if strings.Count(body, "\x1b[7m") != 1 || plain == "" || strings.Contains(plain, "\x1b[7m") {
+		t.Errorf("want only the title marked, and a plain frame to follow:\n%q\n%q", body, plain)
+	}
 }
 
 func TestWatchHighlightTurnsPlain(t *testing.T) {

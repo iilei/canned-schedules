@@ -73,8 +73,12 @@ type ReportOptions struct {
 	Template string
 }
 
-// Week is a valid schedule's week as the ASCII preview buckets it, for comparing two versions (ASCIIChanges).
-type Week = render.Preview
+// Week is what the ASCII preview shows of a valid schedule, for comparing two versions (ASCIIChanges): the title and
+// the bucketed week.
+type Week struct {
+	title string
+	cells render.Preview
+}
 
 // newFlagSet registers every flag. The usage strings are the reference text: --help and the README's flag table are
 // generated from them (FlagDocs), so they are written as sentences, with Markdown code spans.
@@ -329,25 +333,26 @@ func ASCII(opts *Options, out *schedule.Output, color bool) ([]byte, error) {
 	return render.ASCII(out, cfg, opts.Preview.Downsample, color)
 }
 
-// ASCIIChanges renders the ASCII preview with the buckets that differ from prev drawn in reverse video, and returns
-// the week for the next comparison. The preview is nil when nothing changed (or prev is nil): draw the plain one.
+// ASCIIChanges renders the ASCII preview with what differs from prev (cells, the title) drawn in reverse video, and
+// returns the week for the next comparison. The preview is nil when nothing changed (or prev is nil): draw the plain
+// one.
 func ASCIIChanges(opts *Options, out *schedule.Output, color bool, prev *Week) ([]byte, Week, error) {
 	cfg, err := previewConfig(opts)
 	if err != nil {
 		return nil, Week{}, err
 	}
 
-	week := render.Downsample(out, cfg, opts.Preview.Downsample)
+	week := Week{title: render.ASCIITitle(out), cells: render.Downsample(out, cfg, opts.Preview.Downsample)}
 	if prev == nil {
 		return nil, week, nil
 	}
 
-	mark := render.Changed(*prev, week)
-	if mark == nil {
+	marks := render.Marks{Cells: render.Changed(prev.cells, week.cells), Title: prev.title != week.title}
+	if marks.Cells == nil && !marks.Title {
 		return nil, week, nil
 	}
 
-	marked, err := render.ASCIIMarked(out, cfg, week, color, mark)
+	marked, err := render.ASCIIMarked(out, cfg, week.cells, color, marks)
 
 	return marked, week, err
 }
