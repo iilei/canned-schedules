@@ -23,6 +23,9 @@ const (
 
 	asciiSymbolsPath = "representation.ascii.symbols"
 
+	// flagOutput names --output in messages.
+	flagOutput = "--output"
+
 	// DefaultDownsample is the preview bucket in minutes without --preview-downsample=N: 96 columns per day.
 	DefaultDownsample = 15
 )
@@ -117,7 +120,7 @@ func checkPreviewFlags(p *PreviewOptions) diag.List {
 		flag, value string
 		allowed     []string
 	}{
-		{"--output", p.Output, []string{OutputJSON, OutputASCII, OutputText}},
+		{flagOutput, p.Output, []string{OutputJSON, OutputASCII, OutputText}},
 		{"--color", p.Color, []string{ColorAuto, ColorAlways, ColorNever}},
 		{"--svg-theme", p.SVGTheme, []string{render.ThemeAuto, render.ThemeLight, render.ThemeDark}},
 	} {

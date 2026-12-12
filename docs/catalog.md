@@ -13,7 +13,8 @@ ready-to-copy setup, tested in this repo's CI:
   It reports every broken file before failing. When a file fails, its outputs are deleted, and so are outputs whose
   source is gone, so nothing stale looks current. Files git tracks are never deleted.
 - **`mise run schedule:watch <file>`** redraws one schedule's week on every save and writes the same three files
-  while it is valid; when it breaks, the diagnostics show instead. It runs until Ctrl+C, next to the editor.
+  while it is valid; when it breaks, the diagnostics show instead and the files of the last valid save stay. It runs
+  [`canned-schedules watch`](usage.md#subcommand-watch) until Ctrl+C, next to the editor.
 - **The outputs are gitignored** by the example's `.gitignore`. To show a preview on GitHub, commit that SVG instead
   and let CI render and run `git diff --exit-code`.
 - **`mise run schedule:check <file> [out-dir]`** checks one request, for example an issue body, and writes

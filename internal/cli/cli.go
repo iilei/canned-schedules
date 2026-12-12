@@ -137,13 +137,20 @@ func newFlagSet(opts *Options, p *pending) *flag.FlagSet {
 
 // Parse parses args (without the program name). Unknown or malformed flags become invalid-flag errors. -h and --help
 // set Help, --version sets Version.
-func Parse(args []string) (Options, diag.List) {
+func Parse(args []string) (Options, diag.List) { return parse(args, nil) }
+
+// parse is Parse with extra flags registered on the same flag set (a subcommand's own flags).
+func parse(args []string, extra func(*flag.FlagSet)) (Options, diag.List) {
 	var (
 		opts Options
 		p    pending
 	)
 
 	fs := newFlagSet(&opts, &p)
+	if extra != nil {
+		extra(fs)
+	}
+
 	if err := fs.Parse(args); errors.Is(err, flag.ErrHelp) {
 		opts.Help = true // -h, which isn't registered: the flag package reports it as a help request.
 

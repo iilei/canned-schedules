@@ -58,8 +58,13 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	if len(args) > 0 && args[0] == cli.EditorKitCommand {
-		return runEditorKit(args[1:], stdout, stderr)
+	if len(args) > 0 {
+		switch args[0] {
+		case cli.EditorKitCommand:
+			return runEditorKit(args[1:], stdout, stderr)
+		case cli.WatchCommand:
+			return runWatch(args[1:], stdout, stderr)
+		}
 	}
 
 	return runCheck(args, stdout, stderr)
@@ -311,14 +316,7 @@ func colorOn(mode string, w io.Writer) bool {
 		return false
 	}
 
-	f, ok := w.(*os.File)
-	if !ok {
-		return false
-	}
-
-	fi, err := f.Stat()
-
-	return err == nil && fi.Mode()&os.ModeCharDevice != 0
+	return isTerminal(w)
 }
 
 // evaluate finds and reads the input file and, unless the flags already failed, runs the pipeline on it. The file
