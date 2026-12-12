@@ -54,7 +54,12 @@ const maxInputBytes = 256 * kib
 const usageExample = "canned-schedules [flags] schedule.md"
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	// On Windows, colours and watch's drawing in place need the console's ANSI processing; given back on exit.
+	restore := enableANSI(os.Stdout)
+	code := run(os.Args[1:], os.Stdout, os.Stderr)
+
+	restore()
+	os.Exit(code)
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
@@ -302,8 +307,8 @@ func writeVerbose(opts *cli.Options, file string, src []byte, stderr io.Writer) 
 	return nil
 }
 
-// colorOn decides colours for the ASCII preview on w: always, never, or (auto) only on a terminal and only when
-// NO_COLOR is unset or empty (https://no-color.org).
+// colorOn decides colours for the ASCII preview on w: always, never, or (auto) only on a terminal that handles them
+// (isTerminal) and only when NO_COLOR is unset or empty (https://no-color.org).
 func colorOn(mode string, w io.Writer) bool {
 	switch mode {
 	case cli.ColorAlways:

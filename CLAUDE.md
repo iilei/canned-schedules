@@ -978,7 +978,11 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     only with this preset.
   - Blocks were rejected as a preset. `--ascii-symbols <preset>` is shorthand for the override; it is applied after
     `--set-config-at` pairs, so the dedicated flag wins.
-- Colours: `--color auto|always|never` (default `auto`: only on a terminal, and only when `NO_COLOR` is unset or
+- Colours: `--color auto|always|never` (default `auto`: only on a terminal that handles escape sequences (a character
+  device, not `TERM=dumb`, on Windows a console with ANSI processing, which `main` turns on at start with
+  `SetConsoleMode` from kernel32 and gives back on exit; decided 2026-12-12, after gitsnitch's fail-closed check, but
+  asking the console rather than reading `WT_SESSION`, `ConEmuANSI` and the like; `CLICOLOR*` and `FORCE_COLOR` stay
+  out, since `--color` is the explicit way), and only when `NO_COLOR` is unset or
   empty). The cell **background** gets the dark theme's state colour (24-bit, alpha-blended over the dark background);
   the symbol is drawn in the background colour and stays as the fallback without colour. Files get colours only with
   `--color always`.
@@ -1362,8 +1366,9 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - **The check's flags, read once:** a catalog passes `canned-schedules.args` unchanged. Output file flags write on
   every valid save and leave earlier files alone while there are errors (the CLI's rule; the binary doesn't know
   which files git tracks, so it never deletes). Refused (`invalid-flag`): `--output`, `--verbose`, the error report
-  flags. Colour follows `--color` as for `--output ascii`; no environment variables beyond `NO_COLOR` (decided with
-  the user: flags are explicit).
+  flags. Colour and drawing in place follow the same terminal check as `--output ascii` (see "ASCII preview"); no
+  environment variables beyond `NO_COLOR` and `TERM=dumb` (decided with the user: flags are explicit). Git Bash
+  (mintty) is a pipe, so plain frames: the docs point to `winpty`.
 - **Tests:** `TestWatch` (missing file, valid, unchanged content draws nothing, broken keeps the JSON, stop),
   `TestWatchTerminal` (the escape sequences), `TestWatchErrors`, and `example:test` through the task.
 
