@@ -15,6 +15,7 @@ const (
 	asciiLabelW = 4 // "MON " in front of every row.
 	labelLen    = len("00:00")
 	ansiReset   = "\x1b[0m"
+	ansiDim     = "\x1b[2m"
 	hexRGB      = len("#RRGGBB")
 	hexRGBA     = len("#RRGGBBAA")
 	maxChannel  = 255
@@ -48,7 +49,7 @@ func ASCII(out *schedule.Output, cfg *config.Config, size int, color bool) ([]by
 // BuildASCII computes the ASCII model for the downsampled week p.
 func BuildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool) ASCIIModel {
 	paint := painter(cfg, color)
-	m := ASCIIModel{Title: diag.Sanitize(out.Name), Ruler: asciiRuler(p.Size)}
+	m := ASCIIModel{Title: diag.Sanitize(out.Name), Ruler: asciiRuler(p.Size, color)}
 
 	if out.Summary != "" {
 		m.Title += " - " + diag.Sanitize(out.Summary)
@@ -117,8 +118,9 @@ func asciiLegend(out *schedule.Output, cfg *config.Config, paint func(int, strin
 }
 
 // asciiRuler returns the label line (every six hours) and the tick line: + every six hours, | every hour, : every
-// half hour when a bucket is at most 30 minutes. Pure ASCII, so it is single-width in every terminal.
-func asciiRuler(size int) []string {
+// half hour when a bucket is at most 30 minutes. Pure ASCII, so it is single-width in every terminal. With color the
+// hour and half-hour ticks are dimmed, so the labels and their + marks stand out without looking like a cell.
+func asciiRuler(size int, color bool) []string {
 	cols := minutesPerDay / size
 	labels := []rune(strings.Repeat(" ", cols))
 	ticks := []rune(strings.Repeat(" ", cols))
@@ -140,7 +142,24 @@ func asciiRuler(size int) []string {
 
 	pad := strings.Repeat(" ", asciiLabelW)
 
-	return []string{pad + strings.TrimRight(string(labels), " "), pad + strings.TrimRight(string(ticks), " ")}
+	tickLine := strings.TrimRight(string(ticks), " ")
+	if color {
+		tickLine = dimMinorTicks(tickLine)
+	}
+
+	return []string{pad + strings.TrimRight(string(labels), " "), pad + tickLine}
+}
+
+// dimMinorTicks dims everything between the + marks of a tick line.
+func dimMinorTicks(line string) string {
+	parts := strings.Split(line, "+")
+	for i, part := range parts {
+		if part != "" {
+			parts[i] = ansiDim + part + ansiReset
+		}
+	}
+
+	return strings.Join(parts, "+")
 }
 
 // painter colours text for state i, or returns it unchanged without color.

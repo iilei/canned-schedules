@@ -965,7 +965,9 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 
 - `--output json|ascii`: what stdout carries (default `json`). `--ascii-output-file <path>`: saves the preview
   (atomic, only without errors, like the SVG). With `--output ascii` and errors, stdout stays empty.
-- Layout: title (`name - summary`), a ruler (labels every 6 h; `+` every 6 h, `|` every hour, `:` every half hour), one
+- Layout: title (`name - summary`), a ruler (labels every 6 h; `+` every 6 h, `|` every hour, `:` every half hour;
+  with colours `|` and `:` are dimmed, so the labels and their `+` stand out, decided 2026-12-12: an inverted `+` was
+  rejected, since a solid block reads like a cell of the week), one
   row per day (`MON` + one symbol per bucket), a legend with the base state marked (wrapped at the rows' width,
   each line indented like the rows), and the `~` approximation note.
   Rendered through `templates/schedule-ascii.tmpl` on a model computed in `internal/render` (same gomplate rules).
