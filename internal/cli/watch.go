@@ -29,6 +29,8 @@ the terminal shows the week and the diagnostics. On a terminal it draws in place
 gives the terminal back as it was on exit; otherwise each version is printed after the previous one.
 
   --poll-interval-ms <n>  How often to look at the file, in milliseconds, 1 to 1000 (default 150)
+  --highlight-changes     Show the cells that changed since the last valid version in reverse video, for one poll
+                          interval; only when drawing in place on a terminal
 `
 
 // WatchOptions is the parsed command line of the watch subcommand.
@@ -37,9 +39,12 @@ type WatchOptions struct {
 	Check Options
 	// PollInterval is --poll-interval-ms: how often the file is read, in milliseconds.
 	PollInterval int
+	// HighlightChanges is --highlight-changes: changed cells show in reverse video for one poll interval.
+	HighlightChanges bool
 }
 
-// ParseWatch parses the arguments after the subcommand with the check's flag set plus --poll-interval-ms. The file
+// ParseWatch parses the arguments after the subcommand with the check's flag set plus --poll-interval-ms and
+// --highlight-changes. The file
 // is left in Check.Args for the caller, like Parse does. The preview is always the ASCII week, so Check.Preview.Output
 // is set to ascii (and a preview-approximate warning applies as for --output ascii).
 func ParseWatch(args []string) (WatchOptions, diag.List) {
@@ -47,6 +52,7 @@ func ParseWatch(args []string) (WatchOptions, diag.List) {
 
 	opts, diags := parse(args, func(fs *flag.FlagSet) {
 		fs.IntVar(&w.PollInterval, "poll-interval-ms", DefaultPollInterval, "How often to look at the file")
+		fs.BoolVar(&w.HighlightChanges, "highlight-changes", false, "Show changed cells in reverse video")
 	})
 	w.Check = opts
 
