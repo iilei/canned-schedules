@@ -438,8 +438,8 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   - **mise's `github:` backend** checks a download against the SHA-256 digest the GitHub API records for the asset,
     then looks for GitHub artifact attestations and SLSA provenance. It doesn't check the GPG signatures. Adding
     `actions/attest-build-provenance` to the release workflow would make every consumer's mise verify provenance.
-  - The example pins `0.3.11`, the first with `canned-schedules watch`, which the example's `schedule:watch` needs
-    (`0.3.10` was the first whose editor kit marks broken range items, explains them in VS Code hovers
+  - The example pins `0.3.12`, the first with `watch --highlight-changes`, which the example's `schedule:watch` passes
+    on, and `representation.ascii.ruler-labels` (`0.3.11` was the first with `canned-schedules watch`, `0.3.10` the first whose editor kit marks broken range items, explains them in VS Code hovers
     and runs in Restricted Mode, `0.3.9` the first whose library has `EditorKit`, `0.3.8` the first with `editor-kit`, which
     the example's `schedule:editor-kit` needs, and the playground editor's state bars, `0.3.7` bundled `@codemirror/lint` 6.9.8, `0.3.6` was the first with the warning
     `end-one-minute-early`, `0.3.5` the first whose
