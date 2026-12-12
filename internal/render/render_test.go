@@ -346,3 +346,29 @@ func TestLegendWraps(t *testing.T) {
 		}
 	}
 }
+
+func TestASCIIRulerDimsMinorTicks(t *testing.T) {
+	t.Parallel()
+
+	plain := asciiRuler(15, false)
+	colored := asciiRuler(15, true)
+
+	if colored[0] != plain[0] {
+		t.Errorf("the label line changed with colours: %q", colored[0])
+	}
+
+	if strings.Contains(plain[1], "\x1b") {
+		t.Errorf("the plain tick line has escape codes: %q", plain[1])
+	}
+
+	// The + marks stay outside the dimmed runs, and without the codes the line is the plain one.
+	want := "    +" + ansiDim + " : | : | : | : | : | : " + ansiReset + "+"
+	if !strings.HasPrefix(colored[1], want) {
+		t.Errorf("tick line %q, want it to start with %q", colored[1], want)
+	}
+
+	stripped := strings.NewReplacer(ansiDim, "", ansiReset, "").Replace(colored[1])
+	if stripped != plain[1] {
+		t.Errorf("without the codes the tick line is %q, want %q", stripped, plain[1])
+	}
+}
