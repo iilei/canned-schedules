@@ -3,8 +3,8 @@
 The built-in configuration ([`schema/config.json`](https://github.com/iilei/canned-schedules/blob/master/schema/config.json), validated by
 [`schema/config.schema.json`](https://github.com/iilei/canned-schedules/blob/master/schema/config.schema.json)) defines the ordered state list and how states look: page
 colours per light/dark theme, one style (symbol and colours) per state assigned round robin, and the symbol preset of
-the ASCII preview (`representation.ascii.symbols`). Override any part of
-it per run:
+the ASCII preview (`representation.ascii.symbols`) and where its time labels sit
+(`representation.ascii.ruler-labels`). Override any part of it per run:
 
 ```sh
 ./canned-schedules \

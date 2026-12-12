@@ -24,6 +24,15 @@ everywhere (unlike block characters such as `▒`, which CJK terminals draw doub
 uses each configured style's own `symbol`. The flag is shorthand for
 `--set-config-at representation.ascii.symbols`.
 
+**Time labels.** Each label starts at its six-hour tick (`+`). To centre them on their ticks instead, set
+`--set-config-at representation.ascii.ruler-labels --set-config-value '"center"'`; `00:00` then reaches into the
+column of the day names:
+
+```text
+  00:00       06:00       12:00       18:00
+    +:|:|:|:|:|:+:|:|:|:|:|:+:|:|:|:|:|:+:|:|:|:|:|:
+```
+
 **Downsampling.** Previews show buckets of 15 minutes by default, so a day fits into 96 columns (100 with the day
 label). `--preview-downsample=N` picks another bucket size (a divisor of 60), `--no-preview-downsample` shows every
 minute. A bucket that contains more than one state shows the one covering most of it; the tool then warns that the

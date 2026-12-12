@@ -350,8 +350,8 @@ func TestLegendWraps(t *testing.T) {
 func TestASCIIRulerDimsMinorTicks(t *testing.T) {
 	t.Parallel()
 
-	plain := asciiRuler(15, false)
-	colored := asciiRuler(15, true)
+	plain := asciiRuler(15, false, false)
+	colored := asciiRuler(15, true, false)
 
 	if colored[0] != plain[0] {
 		t.Errorf("the label line changed with colours: %q", colored[0])
@@ -370,5 +370,36 @@ func TestASCIIRulerDimsMinorTicks(t *testing.T) {
 	stripped := strings.NewReplacer(ansiDim, "", ansiReset, "").Replace(colored[1])
 	if stripped != plain[1] {
 		t.Errorf("without the codes the tick line is %q, want %q", stripped, plain[1])
+	}
+}
+
+func TestASCIIRulerLabels(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name   string
+		size   int
+		center bool
+		want   string
+	}{
+		{"start", 15, false, "    00:00                   06:00"},
+		{"center", 15, true, "  00:00                   06:00"},
+		{"center, an hour a column", 60, true, "  00:00 06:00 12:00 18:00"},
+		{"start, an hour a column", 60, false, "    00:00 06:00 12:00 18:00"},
+	} {
+		got := asciiRuler(tc.size, false, tc.center)
+		if !strings.HasPrefix(got[0], tc.want) {
+			t.Errorf("%s: label line %q, want it to start with %q", tc.name, got[0], tc.want)
+		}
+
+		// A centred label's middle sits on its +.
+		if tc.center {
+			label, ticks := []rune(got[0]), []rune(got[1])
+			for c, r := range ticks {
+				if r == '+' && (c >= len(label) || label[c] != ':') {
+					t.Errorf("%s: the label isn't centred on the + in column %d:\n%s\n%s", tc.name, c, got[0], got[1])
+				}
+			}
+		}
 	}
 }
