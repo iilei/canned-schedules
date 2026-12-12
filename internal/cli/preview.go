@@ -107,8 +107,8 @@ func registerPreviewFlags(fs *flag.FlagSet, p *PreviewOptions) {
 	fs.StringVar(&p.ASCIIFile, "ascii-output-file", "", "Write an ASCII preview (only when the document has no errors)")
 	fs.StringVar(&p.TextFile, "text-output-file", "", "Write the text form: the schedule in canonical form with "+
 		"the ASCII preview, itself a valid schedule (only when the document has no errors)")
-	fs.StringVar(&p.Color, "color", ColorAuto, "Colours in the ASCII preview; `auto` means on a terminal only, and "+
-		"not with `NO_COLOR`")
+	fs.StringVar(&p.Color, "color", ColorAuto, "Colours in the ASCII preview; `auto` means on a terminal only (not "+
+		"with `TERM=dumb`), and not with `NO_COLOR`")
 	fs.Var(downsampleFlag{p}, "preview-downsample", "Preview buckets in minutes (must divide 60); `=N` needs the `=`")
 	fs.BoolVar(&p.noDownsample, "no-preview-downsample", false, "Preview at 1-minute resolution (1440 columns per day)")
 }

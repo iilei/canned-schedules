@@ -66,7 +66,7 @@ schedule.md:9:17: error[invalid-time]: there is no 24:00: a range that runs unti
 | `--svg-annotations`               |         | Show a META section above the transition table: the summary and the annotations (`x-*` keys); needs `--svg-output-file`                                                                                 |
 | `--ascii-output-file <path>`      |         | Write an ASCII preview (only when the document has no errors)                                                                                                                                           |
 | `--text-output-file <path>`       |         | Write the text form: the schedule in canonical form with the ASCII preview, itself a valid schedule (only when the document has no errors)                                                              |
-| `--color auto\|always\|never`     | `auto`  | Colours in the ASCII preview; `auto` means on a terminal only, and not with `NO_COLOR`                                                                                                                  |
+| `--color auto\|always\|never`     | `auto`  | Colours in the ASCII preview; `auto` means on a terminal only (not with `TERM=dumb`), and not with `NO_COLOR`                                                                                           |
 | `--preview-downsample[=N]`        | `15`    | Preview buckets in minutes (must divide 60); `=N` needs the `=`                                                                                                                                         |
 | `--no-preview-downsample`         |         | Preview at 1-minute resolution (1440 columns per day)                                                                                                                                                   |
 | `--myst-output-file <path>`       |         | Write the schedule as MyST for Sphinx (only when the document has no errors)                                                                                                                            |
@@ -106,6 +106,11 @@ does, and the status line says from when. Flags are read once, so restart it aft
 - On a terminal it draws each version over the previous one on the alternate screen, which gives the terminal back as
   it was on exit; otherwise (a pipe, a file) each version is printed after the previous one. `--color` works as for
   `--output ascii`.
+- A terminal counts when it handles escape sequences: not with `TERM=dumb`, and on Windows a console that accepts
+  ANSI processing, which the tool turns on at start and gives back on exit (Windows Terminal, VS Code and the classic
+  console window of Windows 10 and later). Git Bash (mintty) passes the output through a pipe, so it gets plain
+  frames; run it as `winpty canned-schedules watch …` there, or pass `--color always` for colours without the
+  redraw.
 
 It exits with 0 when stopped, 1 for invalid flag values or config, and 2 for an unusable command line.
 

@@ -104,18 +104,6 @@ func runWatch(args []string, stdout, stderr io.Writer) int {
 	return wt.run(ctx, time.Duration(w.PollInterval)*time.Millisecond)
 }
 
-// isTerminal reports whether w is a terminal (a character device).
-func isTerminal(w io.Writer) bool {
-	f, ok := w.(*os.File)
-	if !ok {
-		return false
-	}
-
-	fi, err := f.Stat()
-
-	return err == nil && fi.Mode()&os.ModeCharDevice != 0
-}
-
 // run polls until ctx ends. It returns exitOK when stopped, exitInvalid when the terminal can't be written.
 func (w *watcher) run(ctx context.Context, interval time.Duration) int {
 	if w.tty {
