@@ -16,6 +16,7 @@ const (
 	labelLen    = len("00:00")
 	ansiReset   = "\x1b[0m"
 	ansiDim     = "\x1b[2m"
+	ansiReverse = "\x1b[7m"
 	hexRGB      = len("#RRGGBB")
 	hexRGBA     = len("#RRGGBBAA")
 	maxChannel  = 255
@@ -46,8 +47,49 @@ func ASCII(out *schedule.Output, cfg *config.Config, size int, color bool) ([]by
 	return execute(templates.ScheduleASCII, BuildASCII(out, cfg, Downsample(out, cfg, size), color))
 }
 
+// ASCIIMarked renders the downsampled week p like ASCII, with the buckets set in mark (one slice per day, as from
+// Changed) drawn in reverse video: with colour, the symbol in the state colour on the page background.
+func ASCIIMarked(out *schedule.Output, cfg *config.Config, p Preview, color bool, mark [][]bool) ([]byte, error) {
+	return execute(templates.ScheduleASCII, buildASCII(out, cfg, p, color, mark))
+}
+
+// Changed marks the buckets whose state differs between two previews, one slice per day; nil when nothing changed or
+// the previews can't be compared (another bucket size).
+func Changed(prev, next Preview) [][]bool {
+	if prev.Size != next.Size || len(prev.Days) != len(next.Days) {
+		return nil
+	}
+
+	mark := make([][]bool, len(next.Days))
+	changed := false
+
+	for d := range next.Days {
+		if len(prev.Days[d]) != len(next.Days[d]) {
+			return nil
+		}
+
+		mark[d] = make([]bool, len(next.Days[d]))
+		for i := range next.Days[d] {
+			if prev.Days[d][i] != next.Days[d][i] {
+				mark[d][i], changed = true, true
+			}
+		}
+	}
+
+	if !changed {
+		return nil
+	}
+
+	return mark
+}
+
 // BuildASCII computes the ASCII model for the downsampled week p.
 func BuildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool) ASCIIModel {
+	return buildASCII(out, cfg, p, color, nil)
+}
+
+// buildASCII is BuildASCII with the buckets set in mark drawn in reverse video.
+func buildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool, mark [][]bool) ASCIIModel {
 	paint := painter(cfg, color)
 	m := ASCIIModel{Title: diag.Sanitize(out.Name), Ruler: asciiRuler(p.Size, color)}
 
@@ -56,14 +98,12 @@ func BuildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool)
 	}
 
 	for d, name := range days {
-		var cells strings.Builder
-
-		for _, sg := range p.segments(d) {
-			i, _ := stateInfo(cfg, sg.state)
-			cells.WriteString(paint(i, strings.Repeat(cfg.Symbol(i), (sg.to-sg.from)/p.Size)))
+		var marks []bool
+		if d < len(mark) {
+			marks = mark[d]
 		}
 
-		m.Rows = append(m.Rows, ASCIIRow{Label: name, Cells: cells.String()})
+		m.Rows = append(m.Rows, ASCIIRow{Label: name, Cells: asciiCells(cfg, paint, p.Days[d], marks, color)})
 	}
 
 	m.Legend = asciiLegend(out, cfg, paint, asciiLabelW+minutesPerDay/p.Size)
@@ -73,6 +113,37 @@ func BuildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool)
 	}
 
 	return m
+}
+
+// asciiCells draws one day: runs of buckets with the same state (and mark) as one painted stretch of symbols.
+func asciiCells(cfg *config.Config, paint func(int, string) string, buckets []string, marks []bool, color bool) string {
+	marked := func(i int) bool { return i < len(marks) && marks[i] }
+
+	var cells strings.Builder
+
+	for from := 0; from < len(buckets); {
+		to := from + 1
+		for to < len(buckets) && buckets[to] == buckets[from] && marked(to) == marked(from) {
+			to++
+		}
+
+		i, _ := stateInfo(cfg, buckets[from])
+		run := paint(i, strings.Repeat(cfg.Symbol(i), to-from))
+
+		switch {
+		case !marked(from):
+		case color:
+			run = ansiReverse + run // paint ends in a reset
+		default:
+			run = ansiReverse + run + ansiReset
+		}
+
+		cells.WriteString(run)
+
+		from = to
+	}
+
+	return cells.String()
 }
 
 // asciiLegend lists the states, wrapped into lines of at most width columns (the rows' width), each line indented like

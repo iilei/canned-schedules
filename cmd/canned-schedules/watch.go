@@ -16,6 +16,7 @@ import (
 	"github.com/iilei/canned-schedules/internal/config"
 	"github.com/iilei/canned-schedules/internal/diag"
 	"github.com/iilei/canned-schedules/internal/report"
+	"github.com/iilei/canned-schedules/internal/schedule"
 )
 
 // watchExample is the example attached to the watch subcommand's usage errors.
@@ -38,10 +39,12 @@ type watcher struct {
 	out       io.Writer
 	now       func() time.Time
 	opts      *cli.Options
+	week      *cli.Week // the last valid week drawn, to compare the next one with
 	file      string
 	lastValid string // time of the last valid save, when outputs were written
 	tty       bool
 	color     bool
+	highlight bool // changed cells in reverse video for one interval
 }
 
 // runWatch shows the schedule's week and draws it again whenever the file changes (canned-schedules watch), until
@@ -100,6 +103,8 @@ func runWatch(args []string, stdout, stderr io.Writer) int {
 		color: colorOn(w.Check.Preview.Color, stdout),
 		now:   time.Now,
 	}
+	// Frames that follow each other (not on a terminal) can't take a highlight back.
+	wt.highlight = w.HighlightChanges && wt.tty
 
 	return wt.run(ctx, time.Duration(w.PollInterval)*time.Millisecond)
 }
@@ -117,7 +122,7 @@ func (w *watcher) run(ctx context.Context, interval time.Duration) int {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
-	var shown, seen string
+	var shown, seen, plain string
 
 	drawn := false
 
@@ -130,14 +135,22 @@ func (w *watcher) run(ctx context.Context, interval time.Duration) int {
 			key = "!" + problem.Message
 		}
 
+		// A new frame when the content changed and held still for one interval; otherwise a highlighted frame turns
+		// plain, one interval after it was drawn.
 		switch {
-		case drawn && key == shown:
-		case !drawn || key == seen:
-			if err := w.draw(src, problem); err != nil {
+		case !drawn || key != shown && key == seen:
+			body, rest := w.frame(src, problem)
+			if err := w.draw(body); err != nil {
 				return exitInvalid
 			}
 
-			shown, drawn = key, true
+			shown, drawn, plain = key, true, rest
+		case plain != "":
+			if err := w.draw(plain); err != nil {
+				return exitInvalid
+			}
+
+			plain = ""
 		}
 
 		seen = key
@@ -150,10 +163,8 @@ func (w *watcher) run(ctx context.Context, interval time.Duration) int {
 	}
 }
 
-// draw renders one frame and writes it in one go: on a terminal over the previous frame, otherwise after it.
-func (w *watcher) draw(src []byte, problem *diag.Diagnostic) error {
-	body := w.frame(src, problem)
-
+// draw writes one frame in one go: on a terminal over the previous frame, otherwise after it.
+func (w *watcher) draw(body string) error {
 	if !w.tty {
 		_, err := io.WriteString(w.out, body+"\n")
 
@@ -172,9 +183,11 @@ func (w *watcher) draw(src []byte, problem *diag.Diagnostic) error {
 	return err
 }
 
-// frame is the week (or the diagnostics) and a status line. The wording is not contract.
-func (w *watcher) frame(src []byte, problem *diag.Diagnostic) string {
-	var b bytes.Buffer
+// frame is the week (or the diagnostics) and a status line. The wording is not contract. With --highlight-changes and
+// cells that changed since the last valid week, the frame shows them in reverse video, and plain is the same frame
+// without them (empty otherwise).
+func (w *watcher) frame(src []byte, problem *diag.Diagnostic) (string, string) {
+	var ascii, marked, tail bytes.Buffer
 
 	stamp := w.now().Format(time.TimeOnly)
 	var status string
@@ -187,15 +200,14 @@ func (w *watcher) frame(src []byte, problem *diag.Diagnostic) string {
 		status = w.summary(diags)
 
 		if !diags.HasErrors() {
-			ascii, err := cli.ASCII(w.opts, out, w.color)
+			err := w.preview(out, &ascii, &marked)
 			if err == nil {
-				b.Write(ascii)
 				err = writeOutputs(w.opts, out, src)
 			}
 
 			// Not a diagnostic of the document: an output file that can't be written, or an internal error.
 			if err != nil {
-				fmt.Fprintf(&b, "\n%s\n", diag.Sanitize(err.Error()))
+				fmt.Fprintf(&tail, "\n%s\n", diag.Sanitize(err.Error()))
 				status += ", outputs not written"
 			} else {
 				w.lastValid = stamp
@@ -203,11 +215,11 @@ func (w *watcher) frame(src []byte, problem *diag.Diagnostic) string {
 		}
 
 		if len(diags) > 0 {
-			if b.Len() > 0 {
-				b.WriteString("\n")
+			if ascii.Len() > 0 || tail.Len() > 0 {
+				tail.WriteString("\n")
 			}
 
-			_ = report.Render(&b, report.Build(display(w.file), src, diags), "", "")
+			_ = report.Render(&tail, report.Build(display(w.file), src, diags), "", "")
 		}
 	}
 
@@ -215,6 +227,46 @@ func (w *watcher) frame(src []byte, problem *diag.Diagnostic) string {
 	if w.color {
 		line = dim + line + reset
 	}
+
+	body := compose(ascii.Bytes(), tail.Bytes(), line)
+	if marked.Len() == 0 {
+		return body, ""
+	}
+
+	return compose(marked.Bytes(), tail.Bytes(), line), body
+}
+
+// preview writes the ASCII week to ascii and, with --highlight-changes and cells that changed since the last valid
+// week, the same week with those cells in reverse video to marked; the week is kept for the next comparison.
+func (w *watcher) preview(out *schedule.Output, ascii, marked *bytes.Buffer) error {
+	plain, err := cli.ASCII(w.opts, out, w.color)
+	if err != nil {
+		return err
+	}
+
+	ascii.Write(plain)
+
+	if !w.highlight {
+		return nil
+	}
+
+	hl, week, err := cli.ASCIIChanges(w.opts, out, w.color, w.week)
+	if err != nil {
+		return err
+	}
+
+	marked.Write(hl)
+	w.week = &week
+
+	return nil
+}
+
+// compose joins the week, what follows it and the status line, with one empty line before the status line.
+func compose(week, tail []byte, line string) string {
+	var b bytes.Buffer
+
+	b.Write(week)
+	b.Write(tail)
 
 	if b.Len() > 0 && !bytes.HasSuffix(b.Bytes(), []byte("\n")) {
 		b.WriteString("\n")

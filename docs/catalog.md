@@ -14,7 +14,9 @@ ready-to-copy setup, tested in this repo's CI:
   source is gone, so nothing stale looks current. Files git tracks are never deleted.
 - **`mise run schedule:watch <file>`** redraws one schedule's week on every save and writes the same three files
   while it is valid; when it breaks, the diagnostics show instead and the files of the last valid save stay. It runs
-  [`canned-schedules watch`](usage.md#subcommand-watch) until Ctrl+C, next to the editor.
+  [`canned-schedules watch`](usage.md#subcommand-watch) until Ctrl+C, next to the editor. Its own flags go before
+  the file (`mise run schedule:watch --highlight-changes --poll-interval-ms 500 <file>`), since a check refuses them
+  and they can't live in the args file.
 - **The outputs are gitignored** by the example's `.gitignore`. To show a preview on GitHub, commit that SVG instead
   and let CI render and run `git diff --exit-code`.
 - **`mise run schedule:check <file> [out-dir]`** checks one request, for example an issue body, and writes

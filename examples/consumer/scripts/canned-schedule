@@ -7,8 +7,9 @@
 #   check <file> [out-dir]  Check one request (an issue body) and write report.md, report.json, comment.md and, when
 #                           valid, schedule.json, schedule.txt and schedule.svg into out-dir (default
 #                           canned-schedule-report).
-#   watch <file>            Redraw the file's week on every save (canned-schedules watch), and write .json, .svg and
+#   watch [flags] <file>    Redraw the file's week on every save (canned-schedules watch), and write .json, .svg and
 #                           .txt next to it while it is valid; on errors the diagnostics show instead. Until Ctrl+C.
+#                           flags: watch's own (--highlight-changes, --poll-interval-ms <n>).
 #   pre-commit              Check the staged content of every staged *.canned-schedule.md file.
 #   editor-kit [dir]        Write the editor kit for the catalog's config (nano, VS Code, TextMate) into dir
 #                           (default .editor-support), with the same args as every check.
@@ -113,17 +114,27 @@ render() {
 	return $failed
 }
 
-# watch <file> runs canned-schedules watch: the subcommand first, then the args file's arguments, then the outputs
-# next to the file. It draws the week again on every save and writes the three outputs while the schedule is valid;
-# while it has errors, the diagnostics show and the outputs of the last valid save stay. exec, so Ctrl+C reaches it.
+# watch [flags] <file> runs canned-schedules watch: the subcommand first, then the args file's arguments, then the
+# flags given here (watch's own, which a check refuses, so they can't live in the args file), then the outputs next to
+# the file. It draws the week again on every save and writes the three outputs while the schedule is valid; while it
+# has errors, the diagnostics show and the outputs of the last valid save stay. exec, so Ctrl+C reaches it.
 watch() {
-	if [ $# -ne 1 ]; then
-		echo "usage: watch <file>" >&2
+	if [ $# -lt 1 ]; then
+		echo "usage: watch [flags] <file>" >&2
 		return 2
 	fi
 
-	f=$1
+	extra=
+	i=1
+	for a; do
+		if [ $i -lt $# ]; then
+			extra=$extra$a$nl
+		fi
+		i=$((i + 1))
+		f=$a
+	done
 	base=${f%.md}
+	# $extra splits at newlines only (IFS), so a value with spaces stays one argument.
 	set -- watch
 	if [ -f "$args_file" ]; then
 		while IFS= read -r line || [ -n "$line" ]; do
@@ -131,6 +142,8 @@ watch() {
 			set -- "$@" "$line"
 		done <"$args_file"
 	fi
+	# shellcheck disable=SC2086
+	set -- "$@" $extra
 	exec "$cs" "$@" --json-output-file "$base.json" --svg-output-file "$base.svg" --svg-embed-source \
 		--text-output-file "$base.txt" "$f"
 }

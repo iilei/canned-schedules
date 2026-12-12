@@ -73,6 +73,9 @@ type ReportOptions struct {
 	Template string
 }
 
+// Week is a valid schedule's week as the ASCII preview buckets it, for comparing two versions (ASCIIChanges).
+type Week = render.Preview
+
 // newFlagSet registers every flag. The usage strings are the reference text: --help and the README's flag table are
 // generated from them (FlagDocs), so they are written as sentences, with Markdown code spans.
 func newFlagSet(opts *Options, p *pending) *flag.FlagSet {
@@ -324,6 +327,29 @@ func ASCII(opts *Options, out *schedule.Output, color bool) ([]byte, error) {
 	}
 
 	return render.ASCII(out, cfg, opts.Preview.Downsample, color)
+}
+
+// ASCIIChanges renders the ASCII preview with the buckets that differ from prev drawn in reverse video, and returns
+// the week for the next comparison. The preview is nil when nothing changed (or prev is nil): draw the plain one.
+func ASCIIChanges(opts *Options, out *schedule.Output, color bool, prev *Week) ([]byte, Week, error) {
+	cfg, err := previewConfig(opts)
+	if err != nil {
+		return nil, Week{}, err
+	}
+
+	week := render.Downsample(out, cfg, opts.Preview.Downsample)
+	if prev == nil {
+		return nil, week, nil
+	}
+
+	mark := render.Changed(*prev, week)
+	if mark == nil {
+		return nil, week, nil
+	}
+
+	marked, err := render.ASCIIMarked(out, cfg, week, color, mark)
+
+	return marked, week, err
 }
 
 // MyST renders the schedule of a successfully evaluated document as MyST.

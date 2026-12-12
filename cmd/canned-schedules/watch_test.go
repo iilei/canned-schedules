@@ -219,3 +219,119 @@ func TestWatchErrors(t *testing.T) {
 		t.Errorf("a check took --poll-interval-ms: exit %d, %q", code, stderr.String())
 	}
 }
+
+func TestWatchHighlight(t *testing.T) {
+	t.Parallel()
+
+	src := []byte("# High Demand\n\n> [!SCHEDULE-STATE] Maximum\n> - `13:00` to `18:00` MON-FRI\n")
+	later := bytes.Replace(src, []byte("`18:00`"), []byte("`23:00`"), 1)
+	broken := bytes.Replace(src, []byte("MON-FRI"), []byte("MON-FRI,SAAT"), 1)
+
+	w, diags := cli.ParseWatch([]string{"--highlight-changes", "x.md"})
+	if diags.HasErrors() {
+		t.Fatal(diags)
+	}
+
+	wt := &watcher{opts: &w.Check, file: "x.md", now: time.Now, tty: true, highlight: true}
+
+	// The first week has nothing to compare with.
+	if body, plain := wt.frame(src, nil); plain != "" || strings.Contains(body, "\x1b[7m") {
+		t.Errorf("the first frame is highlighted: %q", body)
+	}
+
+	// 18:00 to 23:00 at 15-minute buckets: 20 cells on each of MON-FRI, and nothing else.
+	body, plain := wt.frame(later, nil)
+	if plain == "" {
+		t.Fatal("no plain frame to follow the highlighted one")
+	}
+
+	if strings.Contains(plain, "\x1b[7m") {
+		t.Errorf("the plain frame is highlighted: %q", plain)
+	}
+
+	for line := range strings.Lines(body) {
+		day := strings.TrimSpace(line)
+		switch {
+		case strings.HasPrefix(day, "MON") || strings.HasPrefix(day, "FRI"):
+			want := "\x1b[7m" + strings.Repeat("#", 20) + "\x1b[0m"
+			if !strings.Contains(line, want) {
+				t.Errorf("%q: want the 20 changed cells as %q", line, want)
+			}
+		case strings.HasPrefix(day, "SAT") || strings.HasPrefix(day, "SUN"):
+			if strings.Contains(line, "\x1b[7m") {
+				t.Errorf("an unchanged day is highlighted: %q", line)
+			}
+		}
+	}
+
+	if got := strings.ReplaceAll(strings.ReplaceAll(body, "\x1b[7m", ""), "\x1b[0m", ""); got != plain {
+		t.Errorf("the frames differ beyond the highlight:\n%s\n%s", got, plain)
+	}
+
+	// The same week again, and an error in between: compared with the last valid week.
+	if _, plain := wt.frame(later, nil); plain != "" {
+		t.Error("an unchanged week is highlighted")
+	}
+
+	if _, plain := wt.frame(broken, nil); plain != "" {
+		t.Error("the diagnostics are highlighted")
+	}
+
+	if _, plain := wt.frame(src, nil); plain == "" {
+		t.Error("the fix isn't compared with the last valid week")
+	}
+}
+
+func TestWatchHighlightTurnsPlain(t *testing.T) {
+	t.Parallel()
+
+	file := filepath.Join(t.TempDir(), "s.md")
+	if err := os.WriteFile(
+		file,
+		[]byte("# A\n\n> [!SCHEDULE-STATE] Maximum\n> - `13:00` to `18:00` MON\n"),
+		0o600,
+	); err != nil {
+		t.Fatal(err)
+	}
+
+	w, diags := cli.ParseWatch([]string{"--highlight-changes", file})
+	if diags.HasErrors() {
+		t.Fatal(diags)
+	}
+
+	var out syncBuffer
+
+	wt := &watcher{opts: &w.Check, file: file, out: &out, now: time.Now, tty: true, highlight: true}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan int)
+
+	go func() { done <- wt.run(ctx, 5*time.Millisecond) }()
+
+	frames := func() int { return strings.Count(out.String(), home) }
+
+	waitFor(t, "the week", func() bool { return frames() == 1 })
+
+	if err := os.WriteFile(
+		file,
+		[]byte("# A\n\n> [!SCHEDULE-STATE] Maximum\n> - `13:00` to `19:00` MON\n"),
+		0o600,
+	); err != nil {
+		t.Fatal(err)
+	}
+
+	// The highlighted frame, then the same frame plain, then nothing more.
+	waitFor(t, "the frame turning plain", func() bool { return frames() == 3 })
+	time.Sleep(50 * time.Millisecond)
+	cancel()
+	<-done
+
+	parts := strings.Split(out.String(), home)
+	if len(parts) != 4 {
+		t.Fatalf("%d frames, want 3", len(parts)-1)
+	}
+
+	if !strings.Contains(parts[2], "\x1b[7m") || strings.Contains(parts[3], "\x1b[7m") {
+		t.Errorf("want a highlighted frame, then a plain one:\n%q\n%q", parts[2], parts[3])
+	}
+}
