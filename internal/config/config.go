@@ -22,6 +22,12 @@ const (
 	SymbolsStyles  = "styles"
 )
 
+// Placements for representation.ascii.ruler-labels; empty means start.
+const (
+	RulerLabelsStart  = "start"
+	RulerLabelsCenter = "center"
+)
+
 // Symbol presets for representation.ascii.symbols. Both are single-width in every terminal: plain ASCII, and braille,
 // whose East Asian Width is neutral (block elements like ▒▓█ are "ambiguous" and turn double-width in CJK
 // terminals). The styles preset has no entry: it uses each style's own symbol.
@@ -60,6 +66,8 @@ type Representation struct {
 type ASCII struct {
 	// Symbols picks the symbol preset: ascii (default), braille or styles.
 	Symbols string `json:"symbols"`
+	// RulerLabels places the time labels: start (default, also when empty) or center on their ticks.
+	RulerLabels string `json:"ruler-labels,omitempty"`
 }
 
 // Theme holds page-level colours.

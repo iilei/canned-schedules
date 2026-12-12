@@ -246,7 +246,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   schema-version            const "2026-11-18" (the stability date, see "Stability")
   states[]                   {id, display-name}: ordered, index 0 = default base
   representation.theme      {light, dark} × {background, label}: page-level colours
-  representation.ascii      {symbols}: ascii | braille | styles
+  representation.ascii      {symbols, ruler-labels}: ascii | braille | styles; start | center
   representation.styles.states[]
                             {symbol, color: {light, dark}}: round robin, no state id
   ```
@@ -972,6 +972,10 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   row per day (`MON` + one symbol per bucket), a legend with the base state marked (wrapped at the rows' width,
   each line indented like the rows), and the `~` approximation note.
   Rendered through `templates/schedule-ascii.tmpl` on a model computed in `internal/render` (same gomplate rules).
+- **`representation.ascii.ruler-labels` (decided 2026-12-12, a compatible addition):** `start` (default, and when the
+  key is missing, so configs and overrides written before still validate) puts each label at its `+`; `center`
+  centres it on the tick, so a label's middle colon sits on the `+` and `00:00` reaches into the day names' columns.
+  Config only, no shorthand flag; `config.json` carries the key so `--set-config-at` can reach it.
 - **Pure ASCII by default (decided 2026-10-24):** block characters (`▒▓█`, lower blocks, `║`, `—`, `≈`) have East Asian
   Width "ambiguous" and turn double-width in CJK terminals, so the ruler and text are always ASCII and the symbols
   come from a preset in `representation.ascii.symbols`:

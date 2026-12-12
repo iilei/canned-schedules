@@ -31,7 +31,8 @@
       }
     },
     "ascii": {
-      "symbols": "ascii"
+      "symbols": "ascii",
+      "ruler-labels": "start"
     },
     "styles": {
       "states": [

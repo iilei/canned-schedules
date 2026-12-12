@@ -65,6 +65,13 @@
                 "braille",
                 "styles"
               ]
+            },
+            "ruler-labels": {
+              "description": "Where the ASCII preview's time labels sit: start = each label begins at its six-hour tick (default), center = each label is centred on its tick. Missing means start.",
+              "enum": [
+                "start",
+                "center"
+              ]
             }
           }
         },

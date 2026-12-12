@@ -91,7 +91,10 @@ func BuildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool)
 // buildASCII is BuildASCII with the buckets set in mark drawn in reverse video.
 func buildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool, mark [][]bool) ASCIIModel {
 	paint := painter(cfg, color)
-	m := ASCIIModel{Title: diag.Sanitize(out.Name), Ruler: asciiRuler(p.Size, color)}
+	m := ASCIIModel{
+		Title: diag.Sanitize(out.Name),
+		Ruler: asciiRuler(p.Size, color, cfg.Representation.ASCII.RulerLabels == config.RulerLabelsCenter),
+	}
 
 	if out.Summary != "" {
 		m.Title += " - " + diag.Sanitize(out.Summary)
@@ -188,12 +191,14 @@ func asciiLegend(out *schedule.Output, cfg *config.Config, paint func(int, strin
 	return strings.Join(append(lines, line.String()), "\n")
 }
 
-// asciiRuler returns the label line (every six hours) and the tick line: + every six hours, | every hour, : every
+// asciiRuler returns the label line (every six hours; each label starts at its tick, or with center is centred on
+// it) and the tick line: + every six hours, | every hour, : every
 // half hour when a bucket is at most 30 minutes. Pure ASCII, so it is single-width in every terminal. With color the
 // hour and half-hour ticks are dimmed, so the labels and their + marks stand out without looking like a cell.
-func asciiRuler(size int, color bool) []string {
+func asciiRuler(size int, color, center bool) []string {
 	cols := minutesPerDay / size
-	labels := []rune(strings.Repeat(" ", cols))
+	// The label line spans the day labels' columns too, so a centred 00:00 can reach into them.
+	labels := []rune(strings.Repeat(" ", asciiLabelW+cols))
 	ticks := []rune(strings.Repeat(" ", cols))
 
 	for c := range cols {
@@ -201,8 +206,13 @@ func asciiRuler(size int, color bool) []string {
 		case mins%(labelEvery*minutesPerHour) == 0:
 			ticks[c] = '+'
 
-			if c+labelLen <= cols {
-				copy(labels[c:], []rune(fmt.Sprintf("%02d:00", mins/minutesPerHour)))
+			at := asciiLabelW + c
+			if center {
+				at -= labelLen / 2 //nolint:mnd // the middle of HH:00
+			}
+
+			if at+labelLen <= len(labels) {
+				copy(labels[at:], []rune(fmt.Sprintf("%02d:00", mins/minutesPerHour)))
 			}
 		case mins%minutesPerHour == 0:
 			ticks[c] = '|'
@@ -218,7 +228,7 @@ func asciiRuler(size int, color bool) []string {
 		tickLine = dimMinorTicks(tickLine)
 	}
 
-	return []string{pad + strings.TrimRight(string(labels), " "), pad + tickLine}
+	return []string{strings.TrimRight(string(labels), " "), pad + tickLine}
 }
 
 // dimMinorTicks dims everything between the + marks of a tick line.
