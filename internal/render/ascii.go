@@ -38,6 +38,14 @@ type ASCIIRow struct {
 	Cells string `json:"cells"`
 }
 
+// Marks says what ASCIIMarked draws in reverse video.
+type Marks struct {
+	// Cells holds one slice per day, true for a bucket to mark (as from Changed); nil marks none.
+	Cells [][]bool
+	// Title marks the title line.
+	Title bool
+}
+
 // rgba is a colour with alpha in 0..255.
 type rgba [4]int
 
@@ -47,10 +55,20 @@ func ASCII(out *schedule.Output, cfg *config.Config, size int, color bool) ([]by
 	return execute(templates.ScheduleASCII, BuildASCII(out, cfg, Downsample(out, cfg, size), color))
 }
 
-// ASCIIMarked renders the downsampled week p like ASCII, with the buckets set in mark (one slice per day, as from
-// Changed) drawn in reverse video: with colour, the symbol in the state colour on the page background.
-func ASCIIMarked(out *schedule.Output, cfg *config.Config, p Preview, color bool, mark [][]bool) ([]byte, error) {
-	return execute(templates.ScheduleASCII, buildASCII(out, cfg, p, color, mark))
+// ASCIIMarked renders the downsampled week p like ASCII, with what m names drawn in reverse video: with colour, a
+// cell's symbol in the state colour on the page background.
+func ASCIIMarked(out *schedule.Output, cfg *config.Config, p Preview, color bool, m Marks) ([]byte, error) {
+	return execute(templates.ScheduleASCII, buildASCII(out, cfg, p, color, m))
+}
+
+// ASCIITitle is the ASCII preview's title line: the name, and the summary after " - ".
+func ASCIITitle(out *schedule.Output) string {
+	title := diag.Sanitize(out.Name)
+	if out.Summary != "" {
+		title += " - " + diag.Sanitize(out.Summary)
+	}
+
+	return title
 }
 
 // Changed marks the buckets whose state differs between two previews, one slice per day; nil when nothing changed or
@@ -85,28 +103,28 @@ func Changed(prev, next Preview) [][]bool {
 
 // BuildASCII computes the ASCII model for the downsampled week p.
 func BuildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool) ASCIIModel {
-	return buildASCII(out, cfg, p, color, nil)
+	return buildASCII(out, cfg, p, color, Marks{})
 }
 
-// buildASCII is BuildASCII with the buckets set in mark drawn in reverse video.
-func buildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool, mark [][]bool) ASCIIModel {
+// buildASCII is BuildASCII with what marks names drawn in reverse video.
+func buildASCII(out *schedule.Output, cfg *config.Config, p Preview, color bool, marks Marks) ASCIIModel {
 	paint := painter(cfg, color)
 	m := ASCIIModel{
-		Title: diag.Sanitize(out.Name),
+		Title: ASCIITitle(out),
 		Ruler: asciiRuler(p.Size, color, cfg.Representation.ASCII.RulerLabels == config.RulerLabelsCenter),
 	}
 
-	if out.Summary != "" {
-		m.Title += " - " + diag.Sanitize(out.Summary)
+	if marks.Title {
+		m.Title = ansiReverse + m.Title + ansiReset
 	}
 
 	for d, name := range days {
-		var marks []bool
-		if d < len(mark) {
-			marks = mark[d]
+		var day []bool
+		if d < len(marks.Cells) {
+			day = marks.Cells[d]
 		}
 
-		m.Rows = append(m.Rows, ASCIIRow{Label: name, Cells: asciiCells(cfg, paint, p.Days[d], marks, color)})
+		m.Rows = append(m.Rows, ASCIIRow{Label: name, Cells: asciiCells(cfg, paint, p.Days[d], day, color)})
 	}
 
 	m.Legend = asciiLegend(out, cfg, paint, asciiLabelW+minutesPerDay/p.Size)

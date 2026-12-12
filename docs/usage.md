@@ -103,8 +103,9 @@ does, and the status line says from when. Flags are read once, so restart it aft
 - `--poll-interval-ms <n>`: how often it reads the file, in milliseconds, from 1 to 1000 (default 150). It draws
   again only when the content changed and then held still for one interval, so a save caught halfway doesn't flash
   errors.
-- `--highlight-changes`: the cells that changed since the last valid version show in reverse video (with colour, the
-  symbol in the state colour on the dark background) for one poll interval, then the same frame plain. A version with
+- `--highlight-changes`: what changed since the last valid version shows in reverse video for one poll interval,
+  then the same frame plain: the cells whose state changed (with colour, the symbol in the state colour on the dark
+  background) and the title line when the name or summary changed. A version with
   errors in between doesn't count: the next valid one is compared with the last valid one. Only when drawing in
   place on a terminal; frames printed one after another have no way to take a highlight back. For a flash the eye
   can follow, set a longer interval, e.g. `--poll-interval-ms 500`.
