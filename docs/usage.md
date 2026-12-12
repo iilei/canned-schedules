@@ -90,6 +90,25 @@ schedule.md:9:17: error[invalid-time]: there is no 24:00: a range that runs unti
 | `--version` |         | Print the version and exit                                                                                                      |
 <!-- end generated -->
 
+## Subcommand: watch
+
+`canned-schedules watch [flags] schedule.md` shows the schedule's ASCII week and draws it again every time the file
+changes, until Ctrl+C; while the schedule has errors, the diagnostics show in place of the week, and a status line
+says when the file was last read and what came out. It takes the same flags as a check, so a catalog passes its
+`canned-schedules.args` unchanged. Output file flags (`--json-output-file`, `--svg-output-file`, `--text-output-file`,
+…) write their files on every valid save; while the schedule has errors they keep the last valid version, as a check
+does, and the status line says from when. Flags are read once, so restart it after changing them. `--output`,
+`--verbose` and the error report flags are an error, since the terminal shows the week and the diagnostics.
+
+- `--poll-interval-ms <n>`: how often it reads the file, in milliseconds, from 1 to 1000 (default 150). It draws
+  again only when the content changed and then held still for one interval, so a save caught halfway doesn't flash
+  errors.
+- On a terminal it draws each version over the previous one on the alternate screen, which gives the terminal back as
+  it was on exit; otherwise (a pipe, a file) each version is printed after the previous one. `--color` works as for
+  `--output ascii`.
+
+It exits with 0 when stopped, 1 for invalid flag values or config, and 2 for an unusable command line.
+
 ## Subcommand: editor-kit
 
 `canned-schedules editor-kit --output-dir <dir> [flags]` writes colours for the schedule syntax in nano, VS Code and

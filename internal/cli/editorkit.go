@@ -85,7 +85,7 @@ func ParseEditorKit(args []string) (EditorKitOptions, diag.List) {
 		name string
 		set  bool
 	}{
-		{"--output", o.Preview.Output != OutputJSON},
+		{flagOutput, o.Preview.Output != OutputJSON},
 		{"--json-output-file", o.Preview.JSONFile != ""},
 		{"--svg-output-file", o.Preview.SVGFile != ""},
 		{"--ascii-output-file", o.Preview.ASCIIFile != ""},

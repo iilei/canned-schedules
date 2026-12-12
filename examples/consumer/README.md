@@ -30,8 +30,9 @@ the same commands. This folder is tested in the canned-schedules CI (`mise run e
   those of a file that failed, and those whose source is gone. Files git tracks are never deleted.
 - `mise run schedule:watch <file>`: redraws the schedule's week, in colour, every time the file is saved, and writes
   the same three files next to it while the schedule is valid. When it breaks, the diagnostics show instead and the
-  outputs go, as with `schedule:render`. Changes to `canned-schedules.args` count too. It runs until Ctrl+C, needs no
-  watcher tool (it compares checksums every half second) and goes well in a second terminal next to the editor.
+  files of the last valid save stay; the status line says from when. It runs `canned-schedules watch` with the
+  arguments from `canned-schedules.args` (restart it after changing them) until Ctrl+C, and goes well in a second
+  terminal next to the editor.
 - `mise run schedule:check <file> [out-dir]`: checks one proposal, for example an issue body, and writes
   `report.md`, `report.json`, `comment.md` and, for a valid schedule, `schedule.json`, `schedule.txt` and
   `schedule.svg` into `out-dir` (default `canned-schedule-report`, gitignored). `comment.md` is the comment the

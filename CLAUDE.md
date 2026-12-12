@@ -410,12 +410,12 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     Keeps going after errors and fails at the end. Deletes the outputs of a source that failed, and (full runs
     only) outputs whose source is gone, but **never a file git tracks**. A plain CLI run still leaves earlier
     outputs alone.
-  - `schedule:watch <file>` (decided 2026-12-11): redraws the coloured ASCII week on every save of the file or the
-    args file and writes the three outputs while it is valid, removing them when it breaks (render's rules). Polls
-    `cksum` every half second, so no watcher tool (`mise watch` would need watchexec in every catalog) and the same on
-    Linux and macOS. No flag: the JSON is written anyway, and live JSON doesn't fit a pane; if one comes, it mirrors
-    the CLI's `--output`. `raw = true`, so Ctrl+C reaches it; mise doesn't pass a plain `kill` on, so
-    `example:test` ends the process tree itself.
+  - `schedule:watch <file>` (decided 2026-12-11, moved into the binary 2026-12-12): `exec`s `canned-schedules watch`
+    with the args file's arguments and the three outputs next to the file (see "Watch subcommand"), so `mise use`
+    alone brings it. It needs a release with the subcommand: the example's pin moves with that release. Replaced a
+    shell loop polling `cksum` every half second, which watched the args file too and removed the outputs when the
+    file broke; now flags are read once and the outputs of the last valid save stay, the CLI's rule. `raw = true`, so
+    Ctrl+C reaches it; mise doesn't pass a plain `kill` on, so `example:test` ends the process tree itself.
   - `schedule:check <file> [out-dir]`: `report.md` (markdown-gfm), `report.json`, `comment.md` (first line the
     marker `<!-- canned-schedules:issue-preview -->`, then the report, and for a valid request the text form in an
     8-tilde fence) and, when valid, `schedule.json`, `schedule.txt` and `schedule.svg` (`--svg-theme auto`, no
@@ -1342,6 +1342,31 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - Verified end to end with sphinx 9.1.0, furo 2025.12.19, myst-parser 5.1.0: `sphinx-build -W` clean, screenshots in
   light and dark match the page.
 
+## Watch subcommand (decided and built 2026-12-12)
+
+- **`canned-schedules watch [flags] schedule.md`** (`cli.ParseWatch`, `cmd/canned-schedules/watch.go`): the ASCII
+  week, drawn again whenever the file's content changes, until Ctrl+C or SIGTERM (exit 0). In the binary rather than
+  a catalog task, so `mise use github:iilei/canned-schedules` is all a demo or a newcomer needs.
+- **Polling, standard library only (decided with the user):** the file is read every `--poll-interval-ms` (1–1000,
+  default 150; watch's own flag, not in the check's flag set or the generated flag table) and a frame is drawn when
+  the content (or the reason it can't be read) differs from the frame shown and held still for one interval, so a
+  save caught halfway doesn't flash errors. `fsnotify` was considered and left out: a dependency, editors' atomic
+  saves need a directory watch and debouncing, and network drives, Docker mounts and WSL need polling anyway. It
+  can come later behind the same loop, with polling as the fallback.
+- **Flicker-free:** each frame is built in memory and written in one go: on a terminal `ESC[H`, every line ending in
+  `ESC[K`, then `ESC[J`, on the alternate screen with the cursor hidden (`ESC[?1049h`, given back on exit); not on a
+  terminal, frames follow each other plainly. Evaluation runs in process; the config is checked once at start.
+- **A frame:** the week (plus any warnings as a txt report) or the diagnostics, then a status line `file · HH:MM:SS
+  · valid | N errors[, outputs from HH:MM:SS kept][, N warnings]`, dimmed with colour. Wording and layout aren't
+  contract. A missing file shows its reason and is waited for.
+- **The check's flags, read once:** a catalog passes `canned-schedules.args` unchanged. Output file flags write on
+  every valid save and leave earlier files alone while there are errors (the CLI's rule; the binary doesn't know
+  which files git tracks, so it never deletes). Refused (`invalid-flag`): `--output`, `--verbose`, the error report
+  flags. Colour follows `--color` as for `--output ascii`; no environment variables beyond `NO_COLOR` (decided with
+  the user: flags are explicit).
+- **Tests:** `TestWatch` (missing file, valid, unchanged content draws nothing, broken keeps the JSON, stop),
+  `TestWatchTerminal` (the escape sequences), `TestWatchErrors`, and `example:test` through the task.
+
 ## Editor kit (decided and built 2026-12-06)
 
 - **`canned-schedules editor-kit --output-dir <dir> [flags]`, the first subcommand** (`cli.ParseEditorKit`,
@@ -1747,6 +1772,7 @@ GitLab right after the composite action). Items 2–4 are also the **criteria fo
   - `internal/myst`, `internal/sphinxkit`, `assets/`: MyST output and the Sphinx kit (see "Sphinx kit").
   - `internal/canonical`: the canonical form and the text form (see "Schedule files and generated outputs").
   - `internal/editorkit`: the editor kit (see "Editor kit").
+  - `cmd/canned-schedules/watch.go`, `internal/cli/watch.go`: the watch subcommand (see "Watch subcommand").
   - `examples/consumer/`, `examples/test-consumer.sh`: the setup for repos that use the tool (same section).
   - `examples/aws/`, `examples/test-aws.sh`: the AWS recipes as working files, tested against an emulator.
   - `templates/`: the repo-baked templates (`markdown-gfm.tmpl`, `schedule-svg.tmpl`, `schedule-ascii.tmpl`,

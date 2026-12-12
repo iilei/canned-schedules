@@ -89,7 +89,7 @@ grep -q '^schedules/team a/on call.canned-schedule.md:1:3: error\[invalid-name\]
 	fail "pre-commit must name the repo path: $(cat "$work/stderr")"
 git add -A
 run schedule:pre-commit || fail "pre-commit must pass once the fix is staged"
-# watch: redraws on every save, writes the outputs while the file is valid and removes them when it breaks.
+# watch: redraws on every save, writes the outputs while the file is valid and keeps them while it is broken.
 waitfor() { # waitfor <what> <condition...>: up to 10 seconds
 	what=$1
 	shift
@@ -107,8 +107,10 @@ watcher=$!
 waitfor "no outputs for a valid file" test -f "$schedules.json" -a -f "$schedules.svg" -a -f "$schedules.txt"
 grep -q '^MON ' "$work/watch" || fail "watch must print the week"
 sed 's/MON-FRI/MON-FRI,SAAT/' "$work/schedule.md" >"$schedules.md"
-waitfor "outputs kept after the file broke" test ! -f "$schedules.json"
 waitfor "no diagnostics for the broken file" grep -q 'invalid-weekday' "$work/watch"
+grep -q 'outputs from .* kept' "$work/watch" || fail "watch must say the outputs are the last valid ones"
+test -f "$schedules.json" || fail "watch must keep the last valid outputs while the file is broken"
+rm "$schedules.json"
 cp "$work/schedule.md" "$schedules.md"
 waitfor "no outputs after the fix" test -f "$schedules.json"
 # Ctrl+C reaches the whole process group in a terminal; here, end the tree from the bottom up.

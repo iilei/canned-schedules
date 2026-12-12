@@ -7,8 +7,8 @@
 #   check <file> [out-dir]  Check one request (an issue body) and write report.md, report.json, comment.md and, when
 #                           valid, schedule.json, schedule.txt and schedule.svg into out-dir (default
 #                           canned-schedule-report).
-#   watch <file>            Redraw the file's week on every save, and write .json, .svg and .txt next to it while it is
-#                           valid; on errors the diagnostics show instead. Runs until Ctrl+C.
+#   watch <file>            Redraw the file's week on every save (canned-schedules watch), and write .json, .svg and
+#                           .txt next to it while it is valid; on errors the diagnostics show instead. Until Ctrl+C.
 #   pre-commit              Check the staged content of every staged *.canned-schedule.md file.
 #   editor-kit [dir]        Write the editor kit for the catalog's config (nano, VS Code, TextMate) into dir
 #                           (default .editor-support), with the same args as every check.
@@ -113,9 +113,9 @@ render() {
 	return $failed
 }
 
-# watch <file> redraws the week whenever the file or the args file changes. It compares checksums every half second
-# (cksum, the same on Linux and macOS, unlike stat's options), so it needs no watcher tool. Outputs follow render's
-# rules: written only while the file is valid, removed when it breaks, so a stale picture never looks current.
+# watch <file> runs canned-schedules watch: the subcommand first, then the args file's arguments, then the outputs
+# next to the file. It draws the week again on every save and writes the three outputs while the schedule is valid;
+# while it has errors, the diagnostics show and the outputs of the last valid save stay. exec, so Ctrl+C reaches it.
 watch() {
 	if [ $# -ne 1 ]; then
 		echo "usage: watch <file>" >&2
@@ -124,33 +124,15 @@ watch() {
 
 	f=$1
 	base=${f%.md}
-	tty=false
-	if [ -t 1 ]; then tty=true; fi
-	if $tty; then
-		printf '\033[?25l' # hide the cursor while the picture redraws
-		trap 'printf "\033[?25h"; exit 0' INT TERM
-	else
-		trap 'exit 0' INT TERM
+	set -- watch
+	if [ -f "$args_file" ]; then
+		while IFS= read -r line || [ -n "$line" ]; do
+			case $line in '' | '#'*) continue ;; esac
+			set -- "$@" "$line"
+		done <"$args_file"
 	fi
-
-	last=
-	while :; do
-		sum=$(cksum <"$f" 2>/dev/null || echo missing)
-		if [ -f "$args_file" ]; then sum=$sum$(cksum <"$args_file"); fi
-		if [ "$sum" != "$last" ]; then
-			last=$sum
-			if $tty; then printf '\033[H\033[2J'; fi
-			if [ ! -f "$f" ]; then
-				echo "$f: no such file; waiting for it" >&2
-			elif cs_run --output ascii --json-output-file "$base.json" --svg-output-file "$base.svg" \
-				--svg-embed-source --text-output-file "$base.txt" "$f"; then
-				:
-			else
-				discard "$base.json" "$base.svg" "$base.txt" 2>/dev/null
-			fi
-		fi
-		sleep 0.5
-	done
+	exec "$cs" "$@" --json-output-file "$base.json" --svg-output-file "$base.svg" --svg-embed-source \
+		--text-output-file "$base.txt" "$f"
 }
 
 check() {
