@@ -491,8 +491,8 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 
 ## Companion tooling (decided 2026-11-08, #38)
 
-- **A separate project, not this repo.** Everything that talks to a forge (issue comments, uploads, promotion of an
-  approved request to the catalog, releases, housekeeping) lives in a companion project: a Go binary built on the
+- **A separate project, not this repo.** Everything that talks to a forge (issue comments, uploads, reviews, publishing,
+  housekeeping) lives in a companion project: a Go binary built on the
   library (below) from step 1 on, wrapped by a thin GitHub Action and a GitLab CI/CD component that only install and
   run it, so later steps extend the binary instead of rewriting shell steps. This repo
   keeps its guarantee whole: nothing here calls a forge API (apart from its own CI and release), and forge clients,
@@ -533,7 +533,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
       will use it (for tools that write one, such as the companion's `playground build`).
     - `Result`: `Output *Output` (nil on errors), `Diagnostics`, `Valid()`, `HasDirectives()` (whether the text
       holds any schedule marker, for bots that check every issue), `JSON()` (the CLI's exact bytes),
-      `Canonical()` (for promotion), `Text(color)`, `ASCII(color)`, `SVG(SVGOptions)`, `Report(file)`. Renderers of
+      `Canonical()` (for proposals and the review's digest), `Text(color)`, `ASCII(color)`, `SVG(SVGOptions)`, `Report(file)`. Renderers of
       an invalid document return `ErrInvalidDocument`.
     - `SVGOptions`: `Theme` (`ThemeAuto` when empty, `ThemeLight`, `ThemeDark`), `EmbedSource`, `Generator` (empty
       means `canned-schedules <this module's version>` from the build info, the dependency's version in a
@@ -580,8 +580,8 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     files out; no network, no tokens, the core's guarantees) and a thin **forge part** (posting, opening, uploading).
     The Action and the GitLab component only install the binary and run it.
   - **Commands are `<step> <verb>`,** and the verb says whether it writes to a forge: local `render`, `prepare`,
-    `check`; forge `post`, `open`, `publish`, `retire` (e.g. `preview render` / `preview post`, `promote prepare` /
-    `promote open`, `housekeep check` / `housekeep retire`). Forge verbs support `--dry-run` and take the forge
+    `check`; forge `post`, `open`, `publish`, `retire` (e.g. `preview render` / `preview post`, `publish prepare` /
+    `publish post`, `housekeep check` / `housekeep retire`). Forge verbs support `--dry-run` and take the forge
     explicitly (`--forge github|gitlab`), never guessed from `GITHUB_ACTIONS` or `GITLAB_CI` (hidden state, as with
     the rejected custom prefix). Markers are `<!-- canned-schedules:<step> -->`.
   - **Action** at the repo root (`uses: iilei/canned-schedules-companion@v…`), subfolders once there are several
@@ -777,19 +777,17 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     and label, "last body edit" is a different field on each forge, a run racing an edit can record the wrong
     order, and a new release or changed args must recheck the same body. The hash leaks nothing (the body is public
     on the issue), and only the bot's own comment counts, so nobody can plant a "skip".
-- **Promotion, step 2 (decided 2026-11-21, built in the companion):** a label approves an issue that proposes a
-  schedule (`Schedule approved` by default; setting labels takes Triage on GitHub, Reporter on GitLab), and the
-  companion's `promote prepare` / `promote open` turn it into one pull or merge request that adds the issue's text,
-  verbatim apart from line endings, as `catalog-dir/<file name of the H1>` and closes the issue. A text without a
-  valid schedule gets the label taken back. Wrappers: `promote/action.yml` (`issues: labeled`) and
-  `templates/promote.yml` (the issue preview's webhook pipeline). Proposals from the playground skip this step:
-  they arrive as pull or merge requests already.
-  - **Superseded (decided 2026-12-13, not built yet): every merge request comes from its author's own account.** The
-    bot no longer opens requests or writes schedule commits; the issue preview's comment leads the author to their own
-    request (the team's playground, the recommended setup, or direct new-file and edit links without one), the
-    companion's review links request and issue by the canonical form's digest and appends `Closes #N`, and promotion
-    is removed in the companion's next minor release. The design is in the companion's CLAUDE.md, "Planned:
-    proposals from the author's own account". The rule that the bot never links to the public Pages site stands.
+- **Every merge request comes from its author's own account (decided 2026-12-13, built in the companion,
+  `v0.4.0`):** the bot never opens requests or writes schedule commits. The issue preview's comment leads the author
+  to their own request: the team's playground (`--fiddle-link-base-uri`, the recommended setup) or, without one,
+  direct new-file and edit links. The companion's review links request and issue by the canonical form's digest
+  (on the preview comment's second line), notes both sides and appends `Closes #N` to the request's description, so
+  the merge closes the issue. The rule that the bot never links to the public Pages site stands. Live-tested on the
+  local GitLab (2026-12-13). The companion's CLAUDE.md has the details.
+  - **Promotion is gone** (step 2, decided 2026-11-21): a `Schedule approved` label had the companion's `promote
+    prepare` / `promote open` open the request with the issue's text. Removed without a deprecation release, because
+    the request was the bot's and the issue's author only its claim. Approval now happens in the request, by whoever
+    may merge. The recorded stories (Classroom Capacity, Nighthawks) still show it, under a note.
 - **Catalog versioning is git (decided 2026-11-21):** a catalog file's history is its commits, reviewed in merge
   requests; canned-schedules adds no version scheme. A consumer pins a commit or tag, and rolling back is a revert.
 - **Step 3, publishing (designed 2026-11-21 and 2026-11-22, built 2026-11-22):** what a merged merge request changed in the
@@ -868,7 +866,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     the local Artifactory (reviewed, changed after the review, direct push); the S3 form against a local S3 emulator.
     `docs/self-hosted-catalog.md` step 7 documents it, from companion v0.3.5.
 - **Minimal token scopes (decided and tested 2026-11-28):** in the companion's CLAUDE.md and its
-  `docs/permissions.md`. GitLab: issue preview and publishing Planner, review and promotion Developer, and a
+  `docs/permissions.md`. GitLab: issue preview and publishing Planner, review Developer, and a
   `token-variable` input per component so a team can split them. GitHub: a pull request's comments and labels need
   `pull-requests: write` (`issues: write` alone is 403), so review and publishing take `contents: read` plus
   `pull-requests: write`; publishing's earlier `pull-requests: read` plus `issues: write` couldn't post its note.
@@ -1704,7 +1702,7 @@ GitLab right after the composite action). Items 2–4 are also the **criteria fo
 
   - **Self-contained:** the name is inside (`!name`), so the fence content is the whole schedule. Everything outside
     the fence is prose, the H1 included. A file `<name>.canned-schedule` holds the same bytes as the fence, so
-    promotion (issue → catalog) and proposals (playground → issue) are copy and paste; outputs keep their names
+    an issue's schedule and a proposal (issue or playground → catalog file) are copy and paste; outputs keep their names
     (`office-hours.canned-schedule.json`, …). Positions in Markdown add the fence's opening line.
   - **Directives start with `!`** and only the spec defines them: `!name`, `!summary`, `!base` (later
     `!schema-version`, `!description`). The sigil means state names need no reserved words (a state may be called
@@ -1783,7 +1781,7 @@ GitLab right after the composite action). Items 2–4 are also the **criteria fo
     load when the switch says compact.
   - **The compact form in the canonical JSON** (asked 2026-11-21, later): a field with the schedule in normalised
     compact form, so the output carries its own source. `week` and `transitions` are painted results; the ranges in
-    painting order, which regenerate everything, are only in the source today. Uses: promotion and review from the
+    painting order, which regenerate everything, are only in the source today. Uses: review from the
     JSON alone, a readable diff in a catalog, a round trip check (evaluate the field, get the same `base` and `week`).
     No new exposure: `name`, `summary` and `annotations` already carry everything the text adds apart from ranges.
     - **Shape:** `source: {"format": "compact", "text": "…"}` rather than a bare string, so a later format or version

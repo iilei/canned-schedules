@@ -59,29 +59,30 @@ same flags, and the bot (the [companion](https://github.com/iilei/canned-schedul
 does the routine work:
 
 :::{image} diagrams/fits-together-light.svg
-:alt: From the playground to an issue, approval by label, the bot's merge request, the merge, publishing and Terraform
+:alt: From an optional issue to the playground, the author's own merge request that closes the issue, the merge, publishing and Terraform
 :class: only-light
 :::
 
 :::{image} diagrams/fits-together-dark.svg
-:alt: From the playground to an issue, approval by label, the bot's merge request, the merge, publishing and Terraform
+:alt: From an optional issue to the playground, the author's own merge request that closes the issue, the merge, publishing and Terraform
 :class: only-dark
 :::
 
 1. **Write:** the requester writes the schedule in the catalog's [playground](playground.md), which shows the week
    while they type. The checker runs in the browser, so nothing leaves it.
-2. **Propose:** they open it as an issue (or from an issue template). The bot answers with one comment: the report
-   and, for a valid schedule, the week as text and as a picture.
-3. **Approve:** an approver adds the label `Schedule approved`. The bot turns the issue into a merge request that
-   adds `schedules/<name>.canned-schedule.md`, reviews it again and records the file's digest.
-4. **Merge:** a maintainer merges. The catalog's history is its git history.
-5. **Publish:** on the default branch, the bot renders the merged file again and uploads it with its outputs,
+2. **Propose:** **Propose** opens the forge's new-file page with `schedules/<name>.canned-schedule.md` filled in, and
+   they open a merge request from their own account, so the forge records who proposed it. The bot reviews it,
+   names it after the schedule and records the file's digest. People who start on the forge open an issue instead
+   (or use an issue template): the bot answers with the report, the week, and a link into the playground to propose
+   from there. The review links the merge request to that issue, which the merge closes.
+3. **Approve and merge:** whoever may merge approves in the merge request. The catalog's history is its git history.
+4. **Publish:** on the default branch, the bot renders the merged file again and uploads it with its outputs,
    provenance and checksums to Artifactory, S3 or another Git repository. A file that changed after its review is still published, marked
    as not reviewed.
-6. **Consume:** a consumer repo fetches the newest publish and checks its digest. The JSON's transitions come with
+5. **Consume:** a consumer repo fetches the newest publish and checks its digest. The JSON's transitions come with
    ready-made cron expressions, and the state ids map to capacities that stay with the infrastructure (the AWS
    recipes are under [Output](output.md)).
-7. **Apply:** Terraform turns each transition into a scheduled action, for example of an Auto Scaling group.
+6. **Apply:** Terraform turns each transition into a scheduled action, for example of an Auto Scaling group.
 
 [Self-hosted catalog](self-hosted-catalog.md) sets all of this up step by step; [`examples/consumer`](https://github.com/iilei/canned-schedules/tree/master/examples/consumer)
 is a smaller setup without the bot. Docs use the SVG previews or the [Sphinx kit](sphinx.md).
