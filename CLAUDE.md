@@ -1580,11 +1580,11 @@ GitLab right after the composite action). Items 2–3 are also the **criteria fo
    with 1.0; after that, breaking changes mean 2.0.
 4. **The AWS recipes (`docs/aws.md`) count as verified by the emulator (decided 2026-12-13):** `mise run
    example:aws` applies them end to end (Terraform plans, CLI calls, stored crons replayed against `week`), and the
-   docs say so in a note instead of the earlier "Unverified against AWS" warning. A live test against a real account
-   is no longer a 1.0 criterion. If one is ever wanted, the plan was `mise run aws:test` and `mise run aws:sweep`,
-   never in regular CI: capacities at 0 so nothing costs money, opt-in `ALLOW_CANNED_SCHEDULES_AWS_TEST=true`, a
-   unique tag per run, teardown in a trap plus a sweep by tag, and `describe-scheduled-actions` asserting names,
-   recurrences and time zone.
+   docs say so in a note instead of the earlier "Unverified against AWS" warning. A live test of the EC2 and ECS
+   recipes is no longer a 1.0 criterion. The on-call recipe passed a live run against a real account on 2026-12-13
+   (`mise run aws:live`, see "Live on-call test"), which the note mentions; a live run of the scaling recipes would
+   follow the same pattern (capacities at 0 so nothing costs money, `describe-scheduled-actions` asserting names,
+   recurrences and time zone).
 
 ## Future ideas (not scheduled — don't build unasked)
 

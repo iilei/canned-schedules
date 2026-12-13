@@ -3,7 +3,10 @@
 :::{note}
 The recipes below are tested end to end against an AWS emulator
 ([`examples/aws`](https://github.com/iilei/canned-schedules/tree/master/examples/aws), `mise run example:aws`): the
-Terraform plans, the CLI calls, and every stored cron replayed against the schedule's `week`.
+Terraform plans, the CLI calls, and every stored cron replayed against the schedule's `week`. The on-call example
+next to them ([`examples/aws/on-call`](https://github.com/iilei/canned-schedules/tree/master/examples/aws/on-call))
+also passed a run against a real AWS account (`mise run aws:live`): every shift start updated the parameter within
+the minute.
 :::
 
 [`examples/aws`](https://github.com/iilei/canned-schedules/tree/master/examples/aws) has these recipes as working files. Each transition becomes one scheduled action: `cron.posix` is its recurrence, and the capacity comes from a map you
