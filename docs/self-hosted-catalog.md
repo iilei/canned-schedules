@@ -23,7 +23,10 @@ At the end, the flow looks like this:
 4. You merge. The next pipeline republishes the playground, which now knows the schedule and offers **Propose change**
    for it, and, if you set it up, publishes the schedule's outputs to your artifact store.
 
-People who start on GitLab instead open an issue from a template, and the issue preview answers there.
+People who start on GitLab instead open an issue from a template. The issue preview answers there with the report,
+the week and a link into the playground, from where they propose the schedule as above; the review links that merge
+request to the issue, and merging it closes the issue. The bot never opens a merge request itself: every one comes
+from its author's own account.
 
 For a change to an existing schedule, follow [two people swapping an on-call shift](stories/shift-swap/README.md),
 with a screenshot of each step.
@@ -114,6 +117,11 @@ GitLab can't start a pipeline from an issue event by itself:
 
 An issue that contains a schedule now gets a note with the report and the week, and the `Schedule` label while the
 schedule is valid. Issues that only mention the syntax in backticks are left alone.
+
+Set the issue preview's input `fiddle-link-base-uri` to the playground's address (step 6) once it is published. A
+valid schedule's note then ends with a link that opens it in the playground to propose (companion v0.4.0 and later).
+Without it, the note links straight to GitLab's new-file and edit pages; that works, but the playground handles forks
+and long schedules better.
 
 ## 6. Publish and try it
 
@@ -226,7 +234,7 @@ copy. What differs from GitLab:
 
 The demo repository [`canned-schedules-demo`](https://github.com/iilei/canned-schedules-demo) runs this setup; its
 playground is at <https://iilei.github.io/canned-schedules-demo/>. Follow
-[an issue becoming a capacity schedule](stories/classroom-capacity/README.md) there, with a screenshot of each step: the
-issue preview, the approval label and the pull request the bot opens. On GitLab, the whole path from the playground
+[an issue becoming a capacity schedule](stories/classroom-capacity/README.md) there, with a screenshot of each step
+(recorded with the approval label and the pull request the bot opened, which companion v0.4.0 replaced). On GitLab, the whole path from the playground
 to Terraform is told [in stills of the screen recording](stories/nighthawks/README.md). Operations filing a schedule
 of its own, from a terminal with one push, is told [in stills too](stories/friday-maintenance/README.md).

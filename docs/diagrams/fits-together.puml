@@ -43,21 +43,21 @@ skinparam frame {
   FontColor $text
   FontStyle normal
 }
-rectangle "Playground\n<i>write, see the week</i>" as playground
 frame "Schedule catalog · the bot checks every step" {
-  rectangle "Issue" as issue
-  rectangle "Merge request" as mr
+  rectangle "Issue\n<i>optional</i>" as issue
+  rectangle "Playground\n<i>write, see the week</i>" as playground
+  rectangle "Merge request\n<i>the author's own</i>" as mr
   database "Default branch" as main
 }
 database "Artifactory,\nS3 or Git" as store
 rectangle "Consumer\n<i>Terraform</i>" as consumer
 rectangle "Cloud\n<i>scheduled actions</i>" as cloud
 
-playground -right-> issue : propose
-issue -right-> mr : approve\nby label
+issue -down-> playground : next step
+playground -right-> mr : propose
+mr .up.> issue : closes
 mr -right-> main : merge
 main --> store : publish
 store -right-> consumer : fetch
 consumer -right-> cloud : apply
-playground -[hidden]down- store
 @enduml

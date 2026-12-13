@@ -1,5 +1,11 @@
 # Story: from a sentence to running capacity, in stills
 
+:::{note}
+Recorded before companion v0.4.0, which replaced the approval label and the merge request the bot opened:
+the author now opens the merge request from their own account, from the link in the issue's comment, and the
+review links it to the issue, which the merge closes.
+:::
+
 This page tells the story of the screen recording "Nighthawks" with stills of its key moments, for readers who can't
 or would rather not watch a video. One capacity schedule goes the whole way: written as text, proposed in an issue,
 approved with a label, merged into the catalog, published to Artifactory and applied by Terraform. Four people take

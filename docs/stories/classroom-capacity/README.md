@@ -1,5 +1,11 @@
 # Story: an issue becomes a capacity schedule on GitHub
 
+:::{note}
+Recorded before companion v0.4.0, which replaced the approval label and the pull request the bot opened:
+the author now opens the pull request from their own account, from the link in the issue's comment, and the
+review links it to the issue, which the merge closes.
+:::
+
 An online learning platform scales its classroom API by a weekly schedule. Students learn in three regions, so the
 load comes in waves at hours that look irregular from any one time zone, with extra spikes for a weekly webinar and
 the Sunday-night homework deadline. This story follows one new schedule from a draft in the playground to the catalog,
