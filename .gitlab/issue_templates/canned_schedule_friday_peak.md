@@ -18,3 +18,7 @@
 <!-- Describe the workload and why these hours fit it. -->
 
 [Syntax reference](https://iilei.github.io/canned-schedules/syntax.html)
+
+<!-- Tick Ready when the schedule is done: that seals it for review. -->
+
+- [ ] Ready
