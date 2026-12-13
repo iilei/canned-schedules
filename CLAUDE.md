@@ -1823,6 +1823,65 @@ GitLab right after the composite action). Items 2–3 are also the **criteria fo
   - **Compatibility:** older binaries reject unknown META keys, so a file with `valid-for` fails there (correct, but it
     likely means a new `schema-version`; the docs say so). It is a spec key that scopes the week without changing its
     ranges, so the rule that `x-` keys never affect the domain model stands.
+- **Loose schedules in issues** (designed 2026-12-13, not scheduled): an author files an issue in whatever Markdown
+  they like (headings, lists, tables, `Regular: Mon-Fri 6:00-22:00`), and the issue bot answers with the schedule as
+  the strict syntax would write it, for the author to paste back. **An addition to the issue intake only:** the strict
+  syntax stays the one contract everywhere else (catalog files, the playground, merge request reviews, the CLI's
+  check), and nothing accepts loose text as a schedule. The bot's side (when it reads an issue, what it posts) is in
+  the companion's CLAUDE.md.
+  - **A converter, not an input mode:** loose Markdown in, strict Markdown out, plus warnings for every
+    interpretation; the strict checker then runs on the result, unchanged. A subcommand like the planned
+    `toml-to-md` and a library function (names open, e.g. `canned-schedules loose-to-md`, `ReadLoose`). Forge-free,
+    so it lives here; the companion only posts.
+  - **Rewritten in place:** only the recognised blocks become `[!SCHEDULE-…]` blocks where they stood; prose stays
+    byte for byte, so the issue's "why" survives and the strict parser reads it as prose. A text that already holds a
+    `[!SCHEDULE-` marker is strict and is refused: no half-converted documents with two readings.
+  - **Detection by Markdown block, anchored on state ids, no guessing:**
+    - Code blocks, HTML, link definitions and other alerts are always prose. The H1 is the name. Another heading counts
+      only when its text is exactly a configured state id or `Base: <state>`.
+    - List items and table rows are candidates. A paragraph counts only when **every** line has a schedule shape
+      (`<state>: <ranges>`, `Base: <state>`), all or nothing.
+    - A candidate counts only when it belongs to a configured state: under a state heading, starting with `<state>:`
+      or `**<state>**`, or a table row with a state column. "We met on Monday at 10:00" has no state and stays prose.
+    - **Near-misses warn, nothing is dropped silently:** a line with a time-like and a day-like token that wasn't
+      taken gets a warning ("looks like a range but was read as prose: no state"), at its position. Silently dropped
+      prose was a bug of the admonition design.
+  - **Exact matching through alias tables, no edit distance (decided 2026-12-13):** after normalising case, trailing
+    dots and the diacritics a pack allows, a token either is in a table or isn't. Every reading has a reason that can
+    be quoted and pinned in a fixture; Levenshtein would need thresholds, make short states (`Off`/`On`) one typo
+    apart, and multiply collisions between languages. A typo (`Wendesday`, `Regluar`) is an error the author fixes.
+  - **Did-you-mean only in diagnostics:** edit distance may suggest (`unknown-state: "Regluar"; did you mean
+    Regular?`), never decide. Messages aren't contract, so this helps the strict checker as well; the page could
+    offer the fix as a click, made by the author.
+  - **Language packs, data not code:** embedded JSON with a schema (`en.json`, `de.json`, …), so a language is a data
+    PR with tests. English is always on (the canonical tokens are English anyway); others are opt-in through a
+    repeatable flag (`--loose-language de`), set like any rule in `canned-schedules.args` or `site.json`. **The text
+    never declares its language** (hidden state, as with the rejected custom prefix). Output is always canonical
+    English. A pack declares:
+    - weekdays (full, abbreviated, dotted: `Mo.`), day groups (`weekdays`, `werktags`, `Wochenende`, `daily`,
+      `täglich`), keywords (`to`, `till`, `bis`; `except`, `außer`), time words (`noon`, `Mitternacht`);
+    - **how times are written:** 12-hour markers (`en`: `am`/`pm`; `de`: none), suffixes (`de`: `Uhr`, `h`) and
+      whether one at the end of a range covers both times (`9 bis 17 Uhr`; `en`: `9-5pm` read as 09:00 to 17:00, with
+      an "interpreted as" warning), separators (`de`: `.` too, but only with a suffix);
+    - **date shapes to leave as prose** (`de`: `1.12.`, `1.12.2026`), so `Mo 1.12.` never reads as 01:12; schedules
+      have no dates;
+    - **day-period words, refused (decided 2026-12-13):** `6 Uhr abends`, `6 in the evening` are not converted,
+      deliberately. `morgens`, `früh`, `vormittags`, `mittags` (after a time), `nachmittags`, `abends`, `nachts`;
+      `in the morning`, `in the evening`, `at night`, `o'clock`. A time followed by one is an error (code e.g.
+      `ambiguous-time`, "write 18:00"), because reading `6 Uhr` and ignoring `abends` would be silently wrong.
+      `halb neun` and the like stay prose.
+  - **Collisions are checked when packs are combined:** `Do` is Thursday in German and Sunday in Spanish, `Ma`
+    Tuesday in French and Monday in Danish. A set of enabled packs with a conflicting token is `invalid-flag`, naming
+    the token and the languages; a test enables every pair and requires each conflict to be declared or resolved (a
+    token marked "exact, day position only", as `So` and `Do` are next to English words).
+  - **The default detection pattern comes from the packs:** the companion's `--loose-schedule-pattern` (see its
+    CLAUDE.md) defaults to "a time and a day word, in either order", generated from the enabled packs' tables (a
+    library function), so language stays opt-in in one place. RE2 has no lookahead, so the AND is both orders; for
+    `en` roughly `(?is)TIME.*DAY|DAY.*TIME` with `TIME = \b(?:[01]?\d|2[0-3])(?::[0-5]\d|\s?[ap]\.?m\b)` and whole
+    weekday words (`month`, `friend`, `wedding` don't match). `de` adds `Uhr`/`h` times, the shared suffix
+    (`9 bis 17 Uhr`) and `Mo Di Mi Do Fr Sa So`.
+  - **Tests:** every golden valid input written loosely in a few styles converts to a document with the same
+    `want.json`; fixtures pin the "interpreted as", near-miss and refusal warnings.
 
 ## Working conventions
 
