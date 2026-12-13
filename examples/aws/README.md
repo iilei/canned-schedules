@@ -13,6 +13,7 @@ Working versions of the recipes in the main README's
 | `on-call/main.tf`             | Keeps an SSM parameter up to date with who is on call        |
 | `cli/apply-schedule.sh`       | The EC2 recipe with the AWS CLI and `jq`                     |
 | `test/`                       | What `mise run example:aws` uses                             |
+| `live/`                       | What `mise run aws:live` uses, against a real account        |
 
 ## Try it
 
