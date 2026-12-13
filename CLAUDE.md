@@ -469,8 +469,9 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   off, schedules rendered by this checkout. **It can't reach a real account:** it drops every `AWS_*` variable and config
   file of the caller, blocks non-loopback traffic through a dead proxy (after `terraform init`), and stops unless the
   endpoint is loopback and the account is `000000000000`. It replays the stored crons against `week` and checks plans and CLI calls. It
-  isn't part of `check` or CI, because the emulator isn't on the runners, and it doesn't replace item 4 under "Open": the
-  emulator can't delete EC2 scheduled actions yet and doesn't run actions at their times. Terraform, the AWS CLI and jq
+  isn't part of `check` or CI, because the emulator isn't on the runners. Since 2026-12-13 it counts as the recipes'
+  verification (item 4 under "Open"); the emulator can't delete EC2 scheduled actions yet and doesn't run actions at
+  their times. Terraform, the AWS CLI and jq
   are pinned as tools of that task only, so regular runs don't install them. The AWS provider is pinned exactly in
   `infrastructure.tf`, under the two-week rule.
 - **On-call example (decided 2026-11-18):** `examples/aws/on-call/main.tf` turns a schedule into one EventBridge Scheduler
@@ -1551,7 +1552,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 ## Open
 
 In priority order (agreed 2026-10-25, reordered 2026-11-08: companion tooling first, the AWS test last; 2026-11-18:
-GitLab right after the composite action). Items 2–4 are also the **criteria for 1.0**.
+GitLab right after the composite action). Items 2–3 are also the **criteria for 1.0** (item 4 since 2026-12-13).
 
 1. **Companion tooling, step 1 of #38** (see "Companion tooling"): release `v0.2.1` with the library (a compatible
    addition, so a patch; bump the example's pin in the same PR), so the companion can pin it and `api:diff` gets a
@@ -1565,23 +1566,13 @@ GitLab right after the composite action). Items 2–4 are also the **criteria fo
    weeks, and what it needed has been folded back in.
 3. **A quiet contract:** no breaking change (no new `schema-version` date) for about a month. Then freeze the date
    with 1.0; after that, breaking changes mean 2.0.
-4. **Verify the AWS recipes (`docs/aws.md`) against AWS**, last (decided 2026-11-08): EC2 Auto Scaling via Terraform and
-   via the CLI, ECS via Application Auto Scaling. They carry an "Unverified against AWS" warning: so far only
-   an AWS emulator (`mise run example:aws`) checked them. Remove the warning once a live test passes. Planned as `mise run aws:test` and
-   `mise run aws:sweep`, never in regular CI, borrowing from `../convergenci-cli` (`testdata/aws-live/run.sh`):
-   - **No cost even if teardown fails:** an ASG pinned to 0 and an ECS service at 0 tasks, with every capacity in
-     the test's `capacity.json` at 0 (scheduled actions fire at their cron times). Groups, launch templates,
-     services and scheduled actions are free.
-   - **Guards:** opt-in `ALLOW_CANNED_SCHEDULES_AWS_TEST=true`, a fixed region, a sandbox profile from the normal
-     credential chain, a unique `canned-schedules-test-id` tag per run, teardown in `trap … EXIT INT TERM`.
-   - **Beyond the trap** (which misses `kill -9`, hard CI cancels, expired sessions and lost state): `aws:sweep`
-     deletes everything tagged for tests and older than an hour, by tag rather than Terraform state, and every run
-     starts with it; the run refuses to start with less than 15 minutes of credentials left (`aws configure
-     export-credentials`); after teardown it looks the tag up again and fails if anything remains.
-   - **Asserts:** `describe-scheduled-actions` (and the Application Auto Scaling equivalent) returns exactly the
-     expected names, recurrences and time zone.
-   - Needs from the user: a sandbox profile allowed to manage Auto Scaling groups, launch templates, ECS services and
-     scheduled actions.
+4. **The AWS recipes (`docs/aws.md`) count as verified by the emulator (decided 2026-12-13):** `mise run
+   example:aws` applies them end to end (Terraform plans, CLI calls, stored crons replayed against `week`), and the
+   docs say so in a note instead of the earlier "Unverified against AWS" warning. A live test against a real account
+   is no longer a 1.0 criterion. If one is ever wanted, the plan was `mise run aws:test` and `mise run aws:sweep`,
+   never in regular CI: capacities at 0 so nothing costs money, opt-in `ALLOW_CANNED_SCHEDULES_AWS_TEST=true`, a
+   unique tag per run, teardown in a trap plus a sweep by tag, and `describe-scheduled-actions` asserting names,
+   recurrences and time zone.
 
 ## Future ideas (not scheduled — don't build unasked)
 
