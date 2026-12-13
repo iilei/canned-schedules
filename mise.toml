@@ -369,6 +369,11 @@ description = "Test examples/aws against a local AWS emulator (needs aws-emulato
 tools = { terraform = "1.15.3", aws-cli = "2.36.49", jq = "1.8.2" }
 run = "sh examples/test-aws.sh"
 
+[tasks."aws:live"]
+description = "Test the on-call recipe and a REST call against real AWS (billable; opt-in, see examples/test-aws-live.sh)"
+tools = { terraform = "1.15.3", aws-cli = "2.36.49" }
+run = "sh examples/test-aws-live.sh"
+
 [tasks."example:test"]
 description = "Test examples/consumer: its tasks in a throwaway git repo, with the binary built from this checkout"
 run = "sh examples/test-consumer.sh"

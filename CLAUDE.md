@@ -481,6 +481,18 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   so Sunday's last shift hands over to Monday's first; a different roster is a new deployment. `example:aws` runs the
   page's `on-call-roster` preset and a rota with repeated shifts through it, and writes each schedule's input to the parameter itself,
   because the emulator doesn't fire schedules.
+- **Live on-call test (built and passed 2026-12-13):** `mise run aws:live` (`examples/test-aws-live.sh`,
+  `examples/aws/live/`) deploys the on-call recipe unchanged to a real account, plus a REST call per shift start (a
+  second schedule per shift start puts an event on a bus of its own; a rule hands it to an EventBridge API destination
+  with an API key, so still no code runs; numbers from `contacts.json`, keyed by state id) and a recording stand-in (an
+  API Gateway REST API that needs the key and writes each call to SQS; Lambda was explicitly denied in the sandbox). A
+  rota rendered by the checkout hands over three times, 7, 10 and 13 minutes out; the checks want the parameter and
+  exactly one PUT with the right number per shift start. Guards: `ALLOW_CANNED_SCHEDULES_AWS_TEST=true`, `AWS_PROFILE`,
+  `CANNED_SCHEDULES_AWS_TEST_ACCOUNT` must match, eu-central-1 only, `LC_ALL=C` (weekday names), every name starts
+  with `cs-live-`, teardown in a trap, and `sweep.sh` removes leftovers by name before a run and checks after it.
+  `policy.json` is the profile's managed policy (inline is capped at 2048 characters); the account also needs the
+  API destinations' service-linked role, which the first run creates. Scheduler fires within the minute: the calls
+  arrived 20–30 s after the shift start. Not in `check` or CI (billable).
 - **CI calls mise tasks only:** a workflow prepares the environment and runs tasks, so every failure reproduces
   locally with the same command. `check.yml` runs `golden:check`, `check`, `api:diff` (into the job summary),
   `coverage`, `test:wasm`, `web:build` and `example:test`; the release build job runs `api:diff --release`; the release smoke job runs `release:smoke` with `install: false` and
