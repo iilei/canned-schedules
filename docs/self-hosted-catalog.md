@@ -23,8 +23,9 @@ At the end, the flow looks like this:
 4. You merge. The next pipeline republishes the playground, which now knows the schedule and offers **Propose change**
    for it, and, if you set it up, publishes the schedule's outputs to your artifact store.
 
-People who start on GitLab instead open an issue from a template. The issue preview answers there with the report,
-the week and a link into the playground, from where they propose the schedule as above; the review links that merge
+People who start on GitLab instead open an issue from a template. The issue preview answers there with the report
+and the week. Once the authors tick **Ready** at the end of the issue, the preview seals the schedule (a note naming
+who opened, edited and ticked it) and links into the playground, from where they propose the schedule as above; the review links that merge
 request to the issue, and merging it closes the issue. The bot never opens a merge request itself: every one comes
 from its author's own account.
 
@@ -116,7 +117,9 @@ GitLab can't start a pipeline from an issue event by itself:
    at `https://<gitlab>/api/v4/projects/<project ID>/ref/<default branch>/trigger/pipeline?token=<trigger token>`.
 
 An issue that contains a schedule now gets a note with the report and the week, and the `Schedule` label while the
-schedule is valid. Issues that only mention the syntax in backticks are left alone.
+schedule is valid. Issues that only mention the syntax in backticks are left alone. Ticking the template's `- [ ] Ready`
+seals the schedule with a note and the `Schedule ready` label, which the merge request review searches; editing the
+schedule after that gets a note of its own, and unticking ends the seal (companion v0.5.0 and later).
 
 Set the issue preview's input `fiddle-link-base-uri` to the playground's address (step 6) once it is published. A
 valid schedule's note then ends with a link that opens it in the playground to propose (companion v0.4.0 and later).

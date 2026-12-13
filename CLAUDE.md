@@ -1856,6 +1856,11 @@ GitLab right after the composite action). Items 2–4 are also the **criteria fo
   - **The states are a hidden HTML comment,** not an `x-states` META key: `x-*` values reach every schedule's JSON output,
     aren't checked and hold 48 characters at most. The config stays the contract, and an unknown state already fails
     with the configured list.
+  - **Every template ends in a Ready box (decided 2026-12-13):** `<!-- Tick Ready when the schedule is done: that
+    seals it for review. -->` and `- [ ] Ready`. The companion's issue preview waits for the tick before it shows the
+    next step and seals the schedule then (its "Ready seal"). The copies that are the template verbatim (the
+    office-hours preset, the consumer's and the AWS example's schedules) carry the box too: it is prose there, and
+    one rule (verbatim) beats a stripped variant in three places.
   - **No `Schedule` label in the templates (since 2026-11-21):** CI sets it once the schedule is valid (see "Issue
     trigger and label"); GitHub's frontmatter keeps `triage`. The GitLab templates ended in `/label ~Schedule` until
     then. `TestIssueTemplates` (`internal/cli/templates_test.go`) requires each GitLab template to be exactly the
