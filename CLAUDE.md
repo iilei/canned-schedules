@@ -784,6 +784,12 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   valid schedule gets the label taken back. Wrappers: `promote/action.yml` (`issues: labeled`) and
   `templates/promote.yml` (the issue preview's webhook pipeline). Proposals from the playground skip this step:
   they arrive as pull or merge requests already.
+  - **Superseded (decided 2026-12-13, not built yet): every merge request comes from its author's own account.** The
+    bot no longer opens requests or writes schedule commits; the issue preview's comment leads the author to their own
+    request (the team's playground, the recommended setup, or direct new-file and edit links without one), the
+    companion's review links request and issue by the canonical form's digest and appends `Closes #N`, and promotion
+    is removed in the companion's next minor release. The design is in the companion's CLAUDE.md, "Planned:
+    proposals from the author's own account". The rule that the bot never links to the public Pages site stands.
 - **Catalog versioning is git (decided 2026-11-21):** a catalog file's history is its commits, reviewed in merge
   requests; canned-schedules adds no version scheme. A consumer pins a commit or tag, and rolling back is a revert.
 - **Step 3, publishing (designed 2026-11-21 and 2026-11-22, built 2026-11-22):** what a merged merge request changed in the
@@ -1390,6 +1396,26 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   `TestWatchTerminal` (the escape sequences), `TestWatchErrors`, `TestWatchHighlight` (exactly the changed cells, plain
   frame equal but for the codes, errors in between, a new title alone) and `TestWatchHighlightTurnsPlain` (highlighted, then plain, then
   nothing), and `example:test` through the task.
+
+## Example schedules (decided 2026-12-13, not built)
+
+- **Goal:** newcomers start from examples that pass their catalog's check. The issue templates show the built-in
+  states, so a catalog with its own states, `--sample-interval` or a required BASE shows examples its CI rejects.
+- **`canned-schedules example --seed N [--count 3] [check flags]`** and a library function (a compatible addition):
+  canonical Markdown that fits the effective config, the states, the sample interval, a required BASE and the alert
+  pattern. The flags parse like a check's, so a catalog passes `canned-schedules.args` unchanged.
+- **Fixed patterns, no template language:** office hours, a night shift crossing midnight, two states where the later
+  range wins (the three issue templates' lessons), filled with the config's states (picked by the seed), times on the
+  sample grid and a 15-minute grid, never an `HH:59` end or `24:00`, and names from a fixed word list ("Quiet
+  Tuesday"), so nothing embarrassing comes out. A template language would be a third grammar; only if teams ask for
+  their own patterns.
+- **Deterministic:** the same seed, flags and version give the same bytes (the companion's comment stamp and drift
+  checks depend on it).
+- **Checked afterwards:** every example runs through the normal check, and one with errors or warnings isn't
+  returned. Tests run each pattern over the presets' configs and a range of seeds, and require that no line starts
+  with `/` (GitLab would run it as a quick action when the example is submitted as an issue).
+- **Users:** the companion turns examples into new-issue links (its CLAUDE.md, "Example issue links"); the playground
+  could show them as presets; a catalog's docs list them.
 
 ## Editor kit (decided and built 2026-12-06)
 
