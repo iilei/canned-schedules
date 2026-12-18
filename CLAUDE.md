@@ -1796,6 +1796,28 @@ GitLab right after the composite action). Items 2–3 are also the **criteria fo
       README says so, as for key order).
     - **Needs the compact form first.** Until then the canonical Markdown could fill the same slot
       (`"format": "markdown"`), but that is better decided together with the compact form.
+- **Week-scoped variants for one-off changes** (discussed 2026-12-18; the user's choice: one-off swaps stay out of the
+  ranges). The week model stays: a one-off change ("Brynja takes Tuesday's shift on 5 January") is a whole schedule
+  scoped to an ISO week or a year by a spec key in META, for example `` valid-for: `2027-W01` ``. No `can-` or other
+  prefix: keys without `x-` are already reserved for the spec, as `schema-version` is.
+  - **Values:** an ISO 8601 week (`2027-W01`; `2026-W53` exists), a year (`2027`, a yearly rota), perhaps an
+    interval (`2027-W01/2027-W03`).
+  - **Still no time zones** ("No time zones", 2026-10-24): the week starts on Monday 00:00 wall clock; the zone stays
+    downstream.
+  - **Output:** `valid-for` as written plus plain dates without a zone (`"from": "2027-01-04"`, `"until":
+    "2027-01-11"`, exclusive), so targets need no ISO week arithmetic. EventBridge Scheduler's `start_date` and
+    `end_date` and ASG scheduled actions' start and end times take them: a variant deploys beside the regular schedule
+    and expires on its own.
+  - **A whole week, not a patch:** the variant replaces the regular schedule for its week, so it reads on its own and
+    the week SVG previews it unchanged. Painting a swap (a Grafana input channel, among others) is then a copy of the
+    current week with one change, proposed as that week's full text.
+  - **Which schedule it replaces:** a second key (`replaces: night-shift`), so the catalog rule "file name from the H1"
+    stays; a file naming rule (`night-shift.2027-W01.canned-schedule.md`) is the alternative.
+  - **Precedence:** a week beats a year, a year beats the unscoped schedule; two variants for the same week of the same
+    schedule are an error in the catalog's review.
+  - **Compatibility:** older binaries reject unknown META keys, so a file with `valid-for` fails there (correct, but it
+    likely means a new `schema-version`; the docs say so). It is a spec key that scopes the week without changing its
+    ranges, so the rule that `x-` keys never affect the domain model stands.
 
 ## Working conventions
 
