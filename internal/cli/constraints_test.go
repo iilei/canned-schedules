@@ -27,35 +27,35 @@ func TestConstraintsFollowTheRun(t *testing.T) {
 	}{
 		"defaults": {
 			doc:  constraintsDoc,
-			want: schedule.Constraints{States: builtIn, SampleInterval: 1, DefaultBase: new("Off")},
+			want: schedule.Constraints{States: builtIn, SampleInterval: 15, DefaultBase: new("Off")},
 		},
 		"interval": {
 			doc:  constraintsDoc,
-			args: []string{"--sample-interval", "15"},
-			want: schedule.Constraints{States: builtIn, SampleInterval: 15, DefaultBase: new("Off")},
+			args: []string{"--sample-interval", "5"},
+			want: schedule.Constraints{States: builtIn, SampleInterval: 5, DefaultBase: new("Off")},
 		},
 		"base in the configured spelling": {
 			doc:  constraintsDoc,
 			args: []string{"--base", "minimum"},
-			want: schedule.Constraints{States: builtIn, SampleInterval: 1, DefaultBase: new("Minimum")},
+			want: schedule.Constraints{States: builtIn, SampleInterval: 15, DefaultBase: new("Minimum")},
 		},
 		"required base has no default": {
 			doc:  withBaseDoc,
 			args: []string{"--require-base", "true"},
-			want: schedule.Constraints{States: builtIn, SampleInterval: 1, RequireBase: true},
+			want: schedule.Constraints{States: builtIn, SampleInterval: 15, RequireBase: true},
 		},
 		"pattern as given": {
 			doc:  constraintsDoc,
 			args: []string{"--error-unless-alert-pattern", "(?i)NOTE|TIP"},
 			want: schedule.Constraints{
-				States: builtIn, SampleInterval: 1, DefaultBase: new("Off"), AlertPattern: new("(?i)NOTE|TIP"),
+				States: builtIn, SampleInterval: 15, DefaultBase: new("Off"), AlertPattern: new("(?i)NOTE|TIP"),
 			},
 		},
 		"empty pattern differs from none": {
 			doc:  constraintsDoc,
 			args: []string{"--error-unless-alert-pattern", ""},
 			want: schedule.Constraints{
-				States: builtIn, SampleInterval: 1, DefaultBase: new("Off"), AlertPattern: new(""),
+				States: builtIn, SampleInterval: 15, DefaultBase: new("Off"), AlertPattern: new(""),
 			},
 		},
 		"own states": {
@@ -65,7 +65,7 @@ func TestConstraintsFollowTheRun(t *testing.T) {
 				`[{"id":"Idle","display-name":"Idle"},{"id":"Medium","display-name":"Medium"}]`,
 			},
 			want: schedule.Constraints{
-				States: []string{"Idle", "Medium"}, SampleInterval: 1, DefaultBase: new("Idle"),
+				States: []string{"Idle", "Medium"}, SampleInterval: 15, DefaultBase: new("Idle"),
 			},
 		},
 	} {

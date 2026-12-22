@@ -23,7 +23,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__fi
 for group in ("valid", "warn", "error"):
     shutil.rmtree(os.path.join(OUT, group), ignore_errors=True)
 # The schema version: the date of the last breaking change to any contract (README "Stability").
-VERSION = "2026-11-18"
+VERSION = "2026-12-22"
 DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 STATES = ["Off", "Minimum", "Medium", "Maximum"]
 WEEK = 7 * 1440
@@ -191,7 +191,7 @@ def preview_rows(base, ranges, size=15, symbols="ascii"):
 
 def constraints(args):
     """The rules a run checks a document against, derived from its arguments and the built-in states."""
-    states, interval, require, base, pattern = ["Off", "Minimum", "Medium", "Maximum"], 1, False, None, None
+    states, interval, require, base, pattern = ["Off", "Minimum", "Medium", "Maximum"], 15, False, None, None
     args = list(args)
     paths = [args[i + 1] for i, a in enumerate(args) if a == "--set-config-at"]
     values = [args[i + 1] for i, a in enumerate(args) if a == "--set-config-value"]
@@ -488,6 +488,7 @@ write(
 write(
     "valid/sample-interval-1-odd-minutes",
     doc(META, "> [!SCHEDULE-BASE] Minimum\n", "> [!SCHEDULE-STATE] Medium\n> - `06:07` to `21:53` MON\n"),
+    args=["--sample-interval", "1"],
     want=output("Minimum", [("06:07", "21:53", ["MON"], "Medium")]),
 )
 
@@ -575,7 +576,7 @@ assert mixed == 2
 write(
     "valid/preview-approximate",
     odd_doc,
-    args=["--output", "ascii"],
+    args=["--sample-interval", "1", "--output", "ascii"],
     want=output("Off", odd_ranges, warnings=["preview-approximate"]),
     diag=[("warn", "-", "preview-approximate")],
     preview=rows,
@@ -586,7 +587,7 @@ assert mixed == 0
 write(
     "valid/preview-no-downsample",
     odd_doc,
-    args=["--no-preview-downsample", "--output", "ascii"],
+    args=["--sample-interval", "1", "--no-preview-downsample", "--output", "ascii"],
     want=output("Off", odd_ranges),
     preview=rows,
 )
@@ -619,6 +620,7 @@ write(
 write(
     "valid/preview-warning-only-with-preview",
     odd_doc,
+    args=["--sample-interval", "1"],
     want=output("Off", odd_ranges),
 )
 
@@ -658,11 +660,12 @@ write(
 )
 
 # An end at HH:59 leaves the minute up to the hour out (the end is exclusive): a warning, at the end time. A start at
-# HH:59 is fine.
+# HH:59 is fine. Only a 1-minute sample interval gets that far; with the default such an end is an error.
 md = doc(META, "> [!SCHEDULE-BASE] Minimum\n", "> [!SCHEDULE-STATE] Medium\n> - `22:00` to `23:59` MON-FRI\n")
 write(
     "warn/end-one-minute-before-midnight",
     md,
+    args=["--sample-interval", "1"],
     want=output("Minimum", [("22:00", "23:59", WD, "Medium")], warnings=[("end-one-minute-early", "23:59", {"example": "`22:00` to `00:00`"})]),
     diag=[("warn", pos(md, "23:59"), "end-one-minute-early")],
 )
@@ -671,12 +674,13 @@ md = doc(META, "> [!SCHEDULE-BASE] Off\n", "> [!SCHEDULE-STATE] Medium\n> - `6:0
 write(
     "warn/end-one-minute-before-the-hour",
     md,
+    args=["--sample-interval", "1"],
     want=output("Off", [("06:00", "11:59", ["SAT", "SUN"], "Medium")], warnings=[("end-one-minute-early", "11:59", {"example": "`6:00` to `12:00`"})]),
     diag=[("warn", pos(md, "11:59"), "end-one-minute-early")],
 )
 
 md = doc(META, "> [!SCHEDULE-BASE] Off\n", "> [!SCHEDULE-STATE] Medium\n> - `23:59` to `06:00` MON\n")
-write("valid/start-one-minute-before-midnight", md, want=output("Off", [("23:59", "06:00", ["MON"], "Medium")]))
+write("valid/start-one-minute-before-midnight", md, args=["--sample-interval", "1"], want=output("Off", [("23:59", "06:00", ["MON"], "Medium")]))
 
 # ---------------------------------------------------------------- errors (no output)
 
@@ -728,6 +732,24 @@ err(
     "06:10",
     "sample-interval",
     args=["--sample-interval", "15"],
+)
+# Without the flag the grid is 15 minutes.
+write(
+    "valid/sample-interval-default-quarter-hours",
+    doc(META, BASE, "> [!SCHEDULE-STATE] Medium\n> - `06:15` to `21:45` MON\n"),
+    want=output("Minimum", [("06:15", "21:45", ["MON"], "Medium")]),
+)
+err(
+    "error/sample-interval-default",
+    [META, BASE, "> [!SCHEDULE-STATE] Medium\n> - `06:00` to `22:10` MON\n"],
+    "22:10",
+    "sample-interval",
+)
+err(
+    "error/sample-interval-end-before-midnight",
+    [META, BASE, "> [!SCHEDULE-STATE] Medium\n> - `22:00` to `23:59` MON\n"],
+    "23:59",
+    "sample-interval",
 )
 err("error/sample-interval-not-divisor-of-60", [META, BASE], None, "invalid-flag", args=["--sample-interval", "7"])
 err("error/sample-interval-zero", [META, BASE], None, "invalid-flag", args=["--sample-interval", "0"])

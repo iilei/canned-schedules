@@ -82,7 +82,7 @@ func Parse(item document.Item, sampleInterval int) (Range, diag.List) {
 	}
 
 	if r.End, ok = parseTime(toks[2], sampleInterval, &diags); !ok {
-		return Range{}, diags
+		return Range{}, explainEarlyEnd(toks[0], toks[2], diags)
 	}
 
 	if r.End%minutesPerHour == lastMinute {
@@ -102,13 +102,47 @@ func Parse(item document.Item, sampleInterval int) (Range, diag.List) {
 // endOneMinuteEarly warns about an end at HH:59: the end is exclusive, so the range stops a minute before the hour
 // and leaves that minute to whatever painted it before (often the base). The example keeps the start as written.
 func endOneMinuteEarly(start, end document.Token, minutes int) diag.Diagnostic {
-	next := (minutes + 1) % (minutesPerHour * hoursPerDay)
-	hour := fmt.Sprintf("%02d:%02d", next/minutesPerHour, next%minutesPerHour)
+	hour := nextMinute(minutes)
 
 	return diag.Warnf(end.Pos, diag.CodeEndOneMinuteEarly,
 		"the range ends at %s and leaves out the minute up to %s, since the end of a range is exclusive; to run "+
 			"until %s, end at %s (see %s)", end.Value, hour, hour, hour, MinuteGapDocs).
 		WithExample(fmt.Sprintf("%#q to %#q", start.Value, hour))
+}
+
+// explainEarlyEnd adds the remedy to the sample-interval error of an end at HH:59, the usual way to write "until the
+// hour" for someone who takes the end as inclusive.
+func explainEarlyEnd(start, end document.Token, diags diag.List) diag.List {
+	last := len(diags) - 1
+
+	m := clock.FindStringSubmatch(end.Value)
+	if m == nil || diags[last].Code != diag.CodeSampleInterval {
+		return diags
+	}
+
+	if h, mins := clockTime(m); mins == lastMinute {
+		hour := nextMinute(h*minutesPerHour + mins)
+		diags[last].Message += fmt.Sprintf("; the end of a range is exclusive, so to run until %s, end at %s (see %s)",
+			hour, hour, MinuteGapDocs)
+		diags[last] = diags[last].WithExample(fmt.Sprintf("%#q to %#q", start.Value, hour))
+	}
+
+	return diags
+}
+
+// nextMinute is the time of day one minute after minutes, as HH:MM.
+func nextMinute(minutes int) string {
+	next := (minutes + 1) % (minutesPerHour * hoursPerDay)
+
+	return fmt.Sprintf("%02d:%02d", next/minutesPerHour, next%minutesPerHour)
+}
+
+// clockTime returns the hours and minutes of a match of clock.
+func clockTime(m []string) (int, int) {
+	h, _ := strconv.Atoi(m[1])
+	mins, _ := strconv.Atoi(m[2])
+
+	return h, mins
 }
 
 // wellFormed checks the token shape: code, " to ", code, whitespace plus weekdays, all on one line.
@@ -138,8 +172,7 @@ func parseTime(tok document.Token, sampleInterval int, diags *diag.List) (int, b
 		return 0, false
 	}
 
-	h, _ := strconv.Atoi(m[1])
-	mins, _ := strconv.Atoi(m[2])
+	h, mins := clockTime(m)
 	total := h*minutesPerHour + mins
 
 	if total%sampleInterval != 0 {

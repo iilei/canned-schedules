@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/iilei/canned-schedules/internal/schedule"
 )
 
 const (
@@ -141,5 +144,33 @@ func TestPresets(t *testing.T) {
 		if id := strings.TrimSuffix(filepath.Base(f), ".args"); !withArgs[id] {
 			t.Errorf("%s belongs to no preset with \"args\": true", f)
 		}
+	}
+}
+
+// TestPageSampleIntervalDefault: the page sends --sample-interval only when its control differs from the CLI's default,
+// so the control's initial value and the value app.js leaves out have to be that default.
+func TestPageSampleIntervalDefault(t *testing.T) {
+	t.Parallel()
+
+	html, err := os.ReadFile("../../web/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	js, err := os.ReadFile("../../web/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	def := strconv.Itoa(schedule.DefaultSampleInterval)
+	_, control, _ := strings.Cut(string(html), `<select id="sample-interval"`)
+	control, _, _ = strings.Cut(control, "</select>")
+
+	if strings.Count(control, " selected>") != 1 || !strings.Contains(control, `<option value="`+def+`" selected>`) {
+		t.Errorf("index.html: the sample interval must start at %s: %s", def, control)
+	}
+
+	if !strings.Contains(string(js), `interval !== "`+def+`"`) {
+		t.Errorf("app.js must leave --sample-interval out only at %s", def)
 	}
 }

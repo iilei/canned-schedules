@@ -23,7 +23,7 @@ var flagGroups = []struct {
 	flags [][3]string // name, argument, default
 }{
 	{"Evaluation", [][3]string{
-		{"sample-interval", "<minutes>", "`1`"},
+		{"sample-interval", "<minutes>", "`15`"},
 		{"require-base", "true|false", "`false`"},
 		{"base", "<state>", "first state"},
 		{"error-unless-alert-pattern", "<regex>", ""},

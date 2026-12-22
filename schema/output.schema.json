@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://iilei.github.io/canned-schedules/schema/2026-11-18/output.schema.json",
+  "$id": "https://iilei.github.io/canned-schedules/schema/2026-12-22/output.schema.json",
   "title": "canned-schedules canonical output",
   "type": "object",
   "required": [
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schema-version": {
-      "const": "2026-11-18"
+      "const": "2026-12-22"
     },
     "name": {
       "$ref": "#/$defs/text"

@@ -86,7 +86,7 @@ No frontmatter. Everything uses one grammar: an alert whose type is the `SCHEDUL
 # Schedule-Name
 
 > [!SCHEDULE-META]
-> - schema-version: `2026-11-18`
+> - schema-version: `2026-12-22`
 > - x-owner: `team-xyz`
 
 > [!SCHEDULE-BASE] Minimum
@@ -130,7 +130,7 @@ No frontmatter. Everything uses one grammar: an alert whose type is the `SCHEDUL
     keys are user bookkeeping and never become standard. Keys without `x-` stay reserved for the spec. Old
     `x-custom-*` keys still validate as `x-` keys named `custom-*`.
   - **The META block and its `schema-version` are both optional.** Whenever `schema-version` is missing, whether the
-    block is absent or just lacks the key, the version built into the binary (currently `"2026-11-18"`) applies.
+    block is absent or just lacks the key, the version built into the binary (currently `"2026-12-22"`) applies.
   - **Text after the META marker is the schedule's summary** (`[!SCHEDULE-META] Office hours only`). It is trimmed, then
     validated with the same rule as the name (see below), and output as `summary`. A META block with a summary and no items is
     allowed.
@@ -156,10 +156,10 @@ No frontmatter. Everything uses one grammar: an alert whose type is the `SCHEDUL
   ambiguity of midnight (their remedies, `2400` and 11:59 p.m., are what these rules avoid).
 - **`end-one-minute-early` (decided 2026-11-30, the compatible step):** a range whose end is `HH:59` warns at the end
   time, with the docs link and the example `` `start` to `HH+1:00` `` (start as written). A start at `HH:59` is fine.
-  A safer default `--sample-interval 15` (which makes such ends errors) was agreed as the goal, but it rejects input
-  that is valid today, so it waits for the next breaking change (new `schema-version`); until then the docs recommend
-  setting it in a catalog's args. Fixtures: `warn/end-one-minute-before-midnight`, `warn/end-one-minute-before-the-hour`,
-  `valid/start-one-minute-before-midnight`; `gen.py` can now pin a warning's `example`.
+  **Since `2026-12-22` such ends are errors by default** (`--sample-interval 15`), with the same remedy and example on the
+  `sample-interval` error; the warning is left for `--sample-interval 1`. Fixtures:
+  `warn/end-one-minute-before-midnight`, `warn/end-one-minute-before-the-hour`,
+  `error/sample-interval-end-before-midnight`, `valid/start-one-minute-before-midnight`; `gen.py` can now pin a warning's `example`.
 - **Time format:** `H:MM` or `HH:MM` (decided 2026-10-24): `6:00` and `06:00` are both fine. Hours `0`–`23`, minutes
   always two digits (`6:0` and `006:00` are rejected). The output always uses `HH:MM`.
 - **Start == end means a full 24 h** that spills into the next day: `` `08:00` to `08:00` MON `` covers MON 08:00 to
@@ -184,7 +184,9 @@ No frontmatter. Everything uses one grammar: an alert whose type is the `SCHEDUL
   `error/zero-width-space-in-weekdays`.
 - **Cron forms are not accepted** as input.
 - **`--sample-interval <minutes>`** (renamed from `--granularity`, 2026-10-24, for one vocabulary with
-  `--preview-downsample`): default `1`. It must divide 60 evenly (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60). Every
+  `--preview-downsample`): default `15` (`schedule.DefaultSampleInterval`; `1` until `2026-12-22`, raised so ends such as
+  `23:59` fail and previews in default buckets are exact). The playground's control starts at the same value
+  (`TestPageSampleIntervalDefault`), and the library's 0 means it. It must divide 60 evenly (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60). Every
   time must be a multiple of it, otherwise it's an error (`sample-interval`). This is an **input rule**: there is no
   rounding, ever.
 - **Item details (decided 2026-10-24):** `to` is lowercase only and needs whitespace on both sides (`TO` and
@@ -211,7 +213,8 @@ No frontmatter. Everything uses one grammar: an alert whose type is the `SCHEDUL
   - **Never applied to the canonical JSON** (week and transitions stay exact) and never to input reading.
   - A bucket shows the state covering most of its minutes; ties go to the state that comes later in the config. When
     buckets mix states, a `preview-approximate` warning says how many; it appears only when a preview is requested.
-  - Anyone who needs exact previews sets `--sample-interval` to a multiple of the bucket size (e.g. 15).
+  - With the default `--sample-interval 15` previews in the default buckets are exact; a finer interval can make them
+    approximate.
 - **Warnings in the canonical JSON (decided 2026-10-24):** `warnings` lists every warning (`code`, `message`, and
   `line`/`column`/`excerpt` when positioned), sorted by position. No file names, so the output doesn't depend on where
   the file lives. Golden fixtures don't pin warning messages (`"…"`).
@@ -243,7 +246,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - **Shape:** domain and representation are kept separate.
 
   ```text
-  schema-version            const "2026-11-18" (the stability date, see "Stability")
+  schema-version            const "2026-12-22" (the stability date, see "Stability")
   states[]                   {id, display-name}: ordered, index 0 = default base
   representation.theme      {light, dark} × {background, label}: page-level colours
   representation.ascii      {symbols, ruler-labels}: ascii | braille | styles; start | center
@@ -267,7 +270,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - **State id pattern:** `^[A-Za-z](?:-?[A-Za-z0-9])*$`, max 32 chars. It's the same rule as before, written in the same
   style as the namespace rule.
 - **Document META** (`schema/meta.schema.json`):
-  - `schema-version` is optional, defaulting to the built-in version. It is the **string** `"2026-11-18"`, because every META
+  - `schema-version` is optional, defaulting to the built-in version. It is the **string** `"2026-12-22"`, because every META
     value comes from a code span.
   - Otherwise only `x-<name>` keys, with `<name>` lowercase letters/digits and single hyphens, up to 40 chars.
   - At most 40 custom keys (`maxProperties: 41`). Each value is a string of at most 48 chars, so 40 × 48 = 1920 chars,
@@ -292,7 +295,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - **Out of scope:** capacity numbers and any other provider-specific settings (for example ASG `min`/`desired`/`max`).
   **State ids are the integration edge:** downstream tooling attaches provider config to state ids. Never add such fields
   to the config or the output.
-- **`schema-version` is a string date** (`"2026-11-18"`) everywhere: config, META, output and report. See "Stability".
+- **`schema-version` is a string date** (`"2026-12-22"`) everywhere: config, META, output and report. See "Stability".
 - **Schema `$id`s** are `https://iilei.github.io/canned-schedules/schema/<date>/<name>.schema.json`, built from
   `schema.Version` and `schema.BaseURL`; `config.json` references its schema through `$schema`.
   `TestVersionIsTheSingleSource` keeps the JSON files in step with the constant.
@@ -911,8 +914,9 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   every release attaches the schemas and lists them in `checksums.txt` (signed, attested).
 - **History:** `2026-10-25` (`v0.0.1-pre.6`, replaced `"1"`), `2026-10-26` (`v0.2.0`, `digests` removed; the
   first use of the archive: `schema/archive/2026-10-25/` keeps that date's schemas published), `2026-11-18` (`v0.3.0`,
-  `constraints` required in the output; `schema/archive/2026-10-26/` keeps the previous schemas published). The README's
-  "Stability" lists the dates for users.
+  `constraints` required in the output; `schema/archive/2026-10-26/` keeps the previous schemas published), `2026-12-22`
+  (`v0.4.0`, `--sample-interval` defaults to 15; `schema/archive/2026-11-18/`). `docs/stability.md` lists the dates for
+  users, with upgrade notes.
 - **On the next breaking change:** move the current `schema/*.schema.json` to `schema/archive/<old date>/`, set
   `schema.Version`, the four `$id`s, the `const`s and `config.json` (the test fails until they agree), `VERSION` in
   `gen.py`, regenerate the fixtures, and note what broke in the release notes.

@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://iilei.github.io/canned-schedules/schema/2026-11-18/site.schema.json",
+  "$id": "https://iilei.github.io/canned-schedules/schema/2026-12-22/site.schema.json",
   "title": "canned-schedules self-hosted playground (site.json)",
   "description": "An optional file next to the playground's index.html that sets it up for one catalog: the flags every schedule is checked with, the catalog's schedules, and where a valid schedule is proposed. Only this file sets proposal targets, never the page's address.",
   "type": "object",
   "properties": {
     "schema-version": {
-      "const": "2026-11-18",
+      "const": "2026-12-22",
       "description": "Optional. Defaults to the version the page was built with."
     },
     "name": {

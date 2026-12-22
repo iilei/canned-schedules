@@ -27,9 +27,10 @@ var Codes = []CodeDoc{
 		"STATE block.", Error},
 	{CodeInvalidTime, "A time that isn't `H:MM` or `HH:MM` with hours 0-23 and two-digit minutes; there is no " +
 		"`24:00`.", Error},
-	{CodeSampleInterval, "A time that isn't a multiple of `--sample-interval`.", Error},
+	{CodeSampleInterval, "A time that isn't a multiple of `--sample-interval` (15 minutes by default).", Error},
 	{CodeEndOneMinuteEarly, "A range that ends one minute before the hour (`23:59`): the end is exclusive, so " +
-		"that minute isn't covered; to run until the hour, end at it (`00:00`).", Warn},
+		"that minute isn't covered; to run until the hour, end at it (`00:00`). Only with `--sample-interval 1`: " +
+		"otherwise such an end is a `sample-interval` error.", Warn},
 	{CodeInvalidWeekday, "A weekday expression with an unknown or lowercase name, or a broken range or list.", Error},
 	{CodeDuplicateWeekday, "The same weekday written twice in one item (`MON,MON`, `WED-WED`).", Error},
 	{CodeRepeatedWeekday, "A day that an earlier part of the same item already covers (`MON-WED,TUE`); the range " +

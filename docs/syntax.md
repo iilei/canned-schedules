@@ -18,6 +18,8 @@ are always allowed.
 **Ranges** are written `` `start` to `end` WEEKDAYS ``:
 
 - Times are `H:MM` or `HH:MM`, e.g. `6:15` or `21:45`.
+- Times sit on a 15-minute grid: `6:15` is fine, `6:10` is an error. A team that needs finer times allows them with
+  `--sample-interval 5`, or `--sample-interval 1` for any minute.
 - The end is exclusive: `06:00` to `22:00` covers 06:00 up to, but not including, 22:00.
 - A range that runs until midnight ends at `00:00`. There is no `24:00`.
 - A range belongs to its start day and may cross midnight: `22:00` to `02:00` FRI runs into Saturday 02:00.
@@ -39,9 +41,9 @@ are always allowed.
 contracts. Schedules settle it without either: midnight has one spelling, `00:00`; a range belongs to the day it starts
 on, so `` `16:00` to `00:00` FRI `` ends where Saturday begins; and since the end is exclusive, the range covers
 Friday up to that moment and nothing beyond. A second spelling for the same moment would bring the ambiguity back, and
-an end a minute early would leave a one-minute gap. A range that ends at `:59` (`23:59`, `11:59`) therefore gets
-the warning `end-one-minute-early`. A catalog can rule such ends out altogether with `--sample-interval 15` (or 5, 10,
-30): every time must then be a multiple of it, so `23:59` is an error and midnight can only be `00:00`.
+an end a minute early would leave a one-minute gap. A range that ends at `:59` (`23:59`, `11:59`) is therefore an
+error on the 15-minute grid, and midnight can only be `00:00`. With `--sample-interval 1`, which allows any minute, such
+an end gets the warning `end-one-minute-early`.
 
 The states come from the configuration: `Off`, `Minimum`, `Medium` and `Maximum` by default. A state is anything that
 holds for a stretch of the week, such as a capacity level, a support team or a maintenance mode. To use your own, see

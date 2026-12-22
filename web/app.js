@@ -533,7 +533,7 @@ function cliArgs() {
 function pageArgs() {
     const a = [];
     const interval = $("sample-interval").value;
-    if (interval !== "1" && !siteSets("sample-interval")) a.push("--sample-interval", interval);
+    if (interval !== "15" && !siteSets("sample-interval")) a.push("--sample-interval", interval);
     const symbols = $("symbols").value;
     if (symbols !== "ascii") a.push("--ascii-symbols", symbols);
     const ds = $("downsample").value;

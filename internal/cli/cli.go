@@ -86,8 +86,8 @@ func newFlagSet(opts *Options, p *pending) *flag.FlagSet {
 	fs := flag.NewFlagSet("canned-schedules", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 
-	fs.IntVar(&opts.Schedule.SampleInterval, "sample-interval", 1,
-		"Every time must be a multiple of it; must divide 60 (e.g. `15`, `60`)")
+	fs.IntVar(&opts.Schedule.SampleInterval, "sample-interval", schedule.DefaultSampleInterval,
+		"Every time must be a multiple of it, in minutes; must divide 60 (e.g. `5`, or `1` for any minute)")
 	fs.Func("require-base", "`true`: the document must contain a BASE block; can't be combined with `--base`",
 		func(s string) error {
 			v, err := parseBool(s)

@@ -125,6 +125,36 @@ func TestInvalidTimeMessages(t *testing.T) {
 	}
 }
 
+// TestEarlyEndOffTheGrid: an end at HH:59 that the sample interval rejects gets the remedy, other times don't.
+func TestEarlyEndOffTheGrid(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct{ start, end, example string }{
+		{"22:00", "23:59", "`22:00` to `00:00`"},
+		{"6:00", "11:59", "`6:00` to `12:00`"},
+		{"06:00", "22:10", ""},
+		{"06:59", "22:00", ""},
+		{"06:00", "25:59", "`21:45`"}, // Not a time at all: the invalid-time example stays.
+	} {
+		_, diags := Parse(item(tt.start, " to ", tt.end, " MON"), 15)
+		if len(diags) != 1 || !diags.HasErrors() || diags[0].Example != tt.example {
+			t.Errorf("%s to %s: got %+v, want one error with the example %q", tt.start, tt.end, diags, tt.example)
+
+			continue
+		}
+
+		if explained := strings.Contains(
+			diags[0].Message,
+			MinuteGapDocs,
+		); explained != strings.Contains(
+			tt.example,
+			" to ",
+		) {
+			t.Errorf("%s to %s: message %q", tt.start, tt.end, diags[0].Message)
+		}
+	}
+}
+
 func TestRepeatedWeekdayWarns(t *testing.T) {
 	t.Parallel()
 
