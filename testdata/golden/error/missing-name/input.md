@@ -1,5 +1,5 @@
 > [!SCHEDULE-META]
-> - schema-version: `2026-11-18`
+> - schema-version: `2026-12-22`
 
 > [!SCHEDULE-BASE] Minimum
 

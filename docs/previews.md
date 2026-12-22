@@ -36,8 +36,9 @@ column of the day names:
 **Downsampling.** Previews show buckets of 15 minutes by default, so a day fits into 96 columns (100 with the day
 label). `--preview-downsample=N` picks another bucket size (a divisor of 60), `--no-preview-downsample` shows every
 minute. A bucket that contains more than one state shows the one covering most of it; the tool then warns that the
-preview is approximate. Downsampling only affects previews: the JSON output stays exact. For exact previews, require
-times on the bucket grid with `--sample-interval 15`.
+preview is approximate. Downsampling only affects previews: the JSON output stays exact. With the default
+`--sample-interval 15`, times sit on the bucket grid and previews are exact; only a finer interval or other buckets can
+make them approximate.
 
 ## SVG preview
 

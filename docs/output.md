@@ -2,13 +2,13 @@
 
 ```json
 {
-  "schema-version": "2026-11-18",
+  "schema-version": "2026-12-22",
   "name": "Office Hours",
   "summary": "Weekdays only",
   "annotations": {"x-owner": "team-xyz"},
   "constraints": {
     "states": ["Off", "Minimum", "Medium", "Maximum"],
-    "sample-interval": 1,
+    "sample-interval": 15,
     "require-base": false,
     "default-base": "Off",
     "alert-pattern": null

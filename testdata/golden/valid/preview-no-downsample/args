@@ -1,3 +1,5 @@
+--sample-interval
+1
 --no-preview-downsample
 --output
 ascii

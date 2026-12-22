@@ -1,5 +1,5 @@
 {
-  "schema-version": "2026-11-18",
+  "schema-version": "2026-12-22",
   "name": "Schedule-Name",
   "annotations": {},
   "constraints": {
@@ -9,7 +9,7 @@
       "Medium",
       "Maximum"
     ],
-    "sample-interval": 1,
+    "sample-interval": 15,
     "require-base": false,
     "default-base": "Off",
     "alert-pattern": null

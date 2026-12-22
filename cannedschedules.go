@@ -59,7 +59,8 @@ type Options struct {
 	// Config replaces values of the built-in config, in order, like pairs of --set-config-at and
 	// --set-config-value: a dot-separated path with [index] and a JSON value. Problems with them are diagnostics.
 	Config []ConfigOverride
-	// SampleInterval is the grid in minutes every time must sit on (--sample-interval); it must divide 60. 0 means 1.
+	// SampleInterval is the grid in minutes every time must sit on (--sample-interval); it must divide 60. 0 means
+	// 15; set 1 to allow any minute.
 	SampleInterval int
 	// RequireBase makes the BASE block mandatory (--require-base true).
 	RequireBase bool
@@ -200,7 +201,7 @@ func cliOptions(opts *Options) (cli.Options, error) {
 
 	c.Schedule.SampleInterval = opts.SampleInterval
 	if c.Schedule.SampleInterval == 0 {
-		c.Schedule.SampleInterval = 1
+		c.Schedule.SampleInterval = schedule.DefaultSampleInterval
 	}
 
 	if err := divides60("SampleInterval", c.Schedule.SampleInterval); err != nil {

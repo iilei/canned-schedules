@@ -41,7 +41,7 @@ schedule.md:9:17: error[invalid-time]: there is no 24:00: a range that runs unti
 
 | Flag                                   | Default     | Meaning                                                                                             |
 | -------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `--sample-interval <minutes>`          | `1`         | Every time must be a multiple of it; must divide 60 (e.g. `15`, `60`)                               |
+| `--sample-interval <minutes>`          | `15`        | Every time must be a multiple of it, in minutes; must divide 60 (e.g. `5`, or `1` for any minute)   |
 | `--require-base true\|false`           | `false`     | `true`: the document must contain a BASE block; can't be combined with `--base`                     |
 | `--base <state>`                       | first state | Base state when the document has no BASE block                                                      |
 | `--error-unless-alert-pattern <regex>` |             | Every alert other than a schedule directive must match (whole type, Go syntax, `(?i)` for any case) |

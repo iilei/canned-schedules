@@ -19,6 +19,10 @@ import (
 // declare one.
 const SchemaVersion = schema.Version
 
+// DefaultSampleInterval is the --sample-interval used when none is given. On this grid an end one minute early (23:59)
+// is an error, and a preview in its default buckets is exact.
+const DefaultSampleInterval = 15
+
 // Options are the command-line settings that affect evaluation.
 type Options struct {
 	// AlertPattern is --error-unless-alert-pattern (see document.Options).

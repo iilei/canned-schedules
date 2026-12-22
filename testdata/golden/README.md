@@ -21,7 +21,7 @@ error/<case>/   input.md, want.diag, [args]
 
 - `input.md`: the document under test.
 - `args`: CLI arguments, **one per line** (no shell quoting). Omitted means defaults: built-in config,
-  `--sample-interval 1`, `--require-base false`, no `--base`.
+  `--sample-interval 15`, `--require-base false`, no `--base`.
 - `want.json`: the expected canonical output (draft shape, see below). Error cases have none, because errors produce
   no output.
 - `want.preview`: the expected day rows of the ASCII preview (`MON` + one symbol per bucket, built-in symbols
@@ -49,7 +49,7 @@ A diagnostic points at the first character of the offending token:
 
 ```json
 {
-  "schema-version": "2026-11-18",
+  "schema-version": "2026-12-22",
   "name": "Schedule-Name",
   "summary": "Office hours only",
   "base": "Minimum",

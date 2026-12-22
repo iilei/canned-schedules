@@ -267,6 +267,28 @@ func TestConstraintsInTheOutput(t *testing.T) {
 	}
 }
 
+// TestDefaultSampleInterval: without an interval the library checks on the CLI's 15-minute grid; 1 allows any minute.
+func TestDefaultSampleInterval(t *testing.T) {
+	t.Parallel()
+
+	src := []byte("# Plan\n\n> [!SCHEDULE-STATE] Medium\n> - `06:10` to `22:00` MON\n")
+
+	for interval, valid := range map[int]bool{0: false, 15: false, 1: true, 10: true} {
+		r, err := cs.Evaluate(src, &cs.Options{SampleInterval: interval})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if r.Valid() != valid {
+			t.Errorf("SampleInterval %d: valid = %t, want %t (%+v)", interval, r.Valid(), valid, r.Diagnostics)
+		}
+	}
+
+	if r, err := cs.Evaluate([]byte(doc), nil); err != nil || r.Output.Constraints.SampleInterval != 15 {
+		t.Errorf("nil options: want the output to say 15 (%v)", err)
+	}
+}
+
 func TestRenderSVGChecksTheOutput(t *testing.T) {
 	t.Parallel()
 

@@ -67,7 +67,7 @@ const lacks = (lines, n, scope) => {
 const office = `# Office Hours
 
 > [!SCHEDULE-META] Weekdays only
-> - schema-version: \`2026-11-18\`
+> - schema-version: \`2026-12-22\`
 > - x-owner: \`team-xyz\`
 
 > [!schedule-base] off
