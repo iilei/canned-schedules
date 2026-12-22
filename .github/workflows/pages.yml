@@ -29,7 +29,10 @@ jobs:
         with:
           version: 2026.10.19 # mise itself; pinned, see CLAUDE.md ("Dependabot")
 
+      # The Google Analytics ID is public (a repository variable, not a secret); without it the site has no analytics.
       - run: mise run pages:build
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

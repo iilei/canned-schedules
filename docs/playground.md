@@ -9,7 +9,7 @@ styles (downloadable as a [Sphinx kit](sphinx.md)), diagnostics that jump to the
 rotations, support levels) instead of the built-in capacity ones, and **Equivalent CLI flags** shows the flags that
 give the CLI the same result, as a shell command or as lines for an args file. **Colours** offers palettes inspired
 by Grafana's (sequential for ordered states, categorical for rotations, and the colour-blind safe Okabe–Ito). Light and dark themes included;
-nothing is uploaded. **Copy link** gives a URL with the document and all settings to share; the document travels in
+your schedule is never uploaded. **Copy link** gives a URL with the document and all settings to share; the document travels in
 the URL fragment, which browsers never send to the server. The page's SVG, shown and downloaded, always embeds the
 schedule in canonical form (like `--svg-embed-source`) and lists the annotations (like `--svg-annotations`), so a downloaded
 picture stays traceable to its schedule. The line under the cursor shows what it produces (and the editor marks the lines that produce it): a range, its STATE

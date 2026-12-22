@@ -303,6 +303,8 @@ cp -R dist/docs dist/pages
 cp -R dist/site dist/pages/playground
 # The schemas stay at their published $id URLs (schema/<date>/), at the site's root.
 mv dist/pages/playground/schema dist/pages/schema
+# Analytics only on the published site: pages.yml sets the ID, local builds and forks have none.
+if [ -n "${GA_MEASUREMENT_ID:-}" ]; then node pages/inject-analytics.mjs dist/pages; fi
 echo "built dist/pages ($(du -sh dist/pages | cut -f1))"
 '''
 
