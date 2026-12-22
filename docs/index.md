@@ -3,7 +3,7 @@
 Weekly schedules that humans and machines agree on.
 
 **[Open the playground](https://iilei.github.io/canned-schedules/playground/)** to write a schedule and see its week
-right away; nothing leaves your browser.
+right away; your schedule never leaves your browser.
 
 **[Get the source on GitHub](https://github.com/iilei/canned-schedules)**, with the
 [releases](https://github.com/iilei/canned-schedules/releases) and the
@@ -74,7 +74,7 @@ does the routine work:
 :::
 
 1. **Write:** the requester writes the schedule in the catalog's [playground](playground.md), which shows the week
-   while they type. The checker runs in the browser, so nothing leaves it.
+   while they type. The checker runs in the browser, so the schedule never leaves it.
 2. **Propose:** **Propose** opens the forge's new-file page with `schedules/<name>.canned-schedule.md` filled in, and
    they open a merge request from their own account, so the forge records who proposed it. The bot reviews it,
    names it after the schedule and records the file's digest. People who start on the forge open an issue instead
@@ -137,4 +137,5 @@ stories/friday-maintenance/README
 stability
 license
 development
+privacy
 :::

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Analytics</title>
+<script>
+  // Runs Google's tag apart from the page; see analytics.js, which creates this frame after the reader accepts.
+  (function () {
+    "use strict";
+    const frame = window.frameElement;
+    if (!frame || !frame.dataset.measurementId) return; // Opened directly.
+    const { measurementId, address, referrer, pageTitle } = frame.dataset;
+    // The tag reads these itself and ignores what a gtag("config") call sets, so they have to be right here.
+    history.replaceState(null, "", address);
+    document.title = pageTitle;
+    Object.defineProperty(document, "referrer", { value: referrer });
+
+    window.dataLayer = [];
+    // gtag.js only understands the arguments object, not an array.
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag("consent", "default", {
+      analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    });
+    gtag("js", new Date());
+    gtag("config", measurementId);
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+    document.head.append(tag);
+  })();
+</script>
+</head>
+<body></body>
+</html>

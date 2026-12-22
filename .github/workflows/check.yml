@@ -68,7 +68,10 @@ jobs:
 
       # The Pages site builds: the playground (WebAssembly, static files) and the documentation, with Sphinx's
       # warnings as errors, so a broken link or reference fails the pull request.
+      # The placeholder ID exercises adding the analytics script; this build isn't published.
       - run: mise run pages:build
+        env:
+          GA_MEASUREMENT_ID: G-TEST
 
       # The consumer example (examples/consumer): its tasks against a copy of the issue template, with the binary
       # built from this commit.

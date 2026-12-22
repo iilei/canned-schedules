@@ -1330,6 +1330,14 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     focus returns to the link). No naming convention: the displayed file is the big one. sphinxcontrib-images was
     considered and rejected: a new dependency with jQuery and LightBox2, unchecked with Sphinx 9.1, for an overlay
     instead of a tab. On GitHub's view of the Markdown the attribute shows as text after the image.
+- **Google Analytics, on the public site only (2026-12-22, the user's request):** `pages:build` runs
+  `pages/inject-analytics.mjs` on `dist/pages` when `GA_MEASUREMENT_ID` is set (`pages.yml` passes the repository
+  variable), so `dist/site` and the release zip teams host never contain it. Don't move the tag into `web/index.html`.
+  After Accept, `pages/analytics.js` opens a hidden same-origin frame (`pages/analytics-frame.html`) that runs gtag.js
+  with the page's address and referrer, both without query and fragment, since playground links carry schedules and
+  flags. Not in the page itself: the served tag configures itself from the GA console, ignored `page_location` and
+  `cookie_path`, and has link, form and history tracking on (tested 2026-12-22). `docs/privacy.md` describes what is
+  sent; change both together.
 - Deploy: `.github/workflows/pages.yml` publishes `dist/pages` (docs, playground under `playground/`) on pushes to `master` (SHA-pinned
   `upload-pages-artifact`/`deploy-pages`). Live at <https://iilei.github.io/canned-schedules/> since 2026-10-25 (Pages source "GitHub Actions", HTTPS
   enforced).
