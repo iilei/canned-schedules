@@ -462,7 +462,8 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     takes one file per call) for teams without mise; checked with `pre-commit try-repo`.
 - **Tasks in this repo:** `golden:check`, `release:smoke <archive> [--dir]` (`shell = "bash -c"` for the Windows
   runners), `release:verify <dir>` (a throwaway `GNUPGHOME` with only `release-key.asc`, so no other key of the
-  user's can satisfy a signature; `VALIDSIG` must name the release fingerprint), and `example:test`
+  user's can satisfy a signature; `VALIDSIG` must name the release fingerprint; the site zip has no `.sig` and is
+  checked through the signed `checksums.txt`), and `example:test`
   (`examples/test-consumer.sh`: the example's tasks in a throwaway git repo with the binary built from the checkout,
   `MISE_DISABLE_TOOLS` skipping the pinned release). The release key's public half is committed as
   `release-key.asc` (no email in the user ID, on purpose) and published on `github.com/iilei.gpg`, keys.openpgp.org

@@ -164,7 +164,13 @@ sum=$(command -v sha256sum || echo "shasum -a 256")
 $sum --check --ignore-missing checksums.txt
 for f in *.tar.gz *.zip; do
   [ -e "$f" ] || continue
-  verify "$f"
+  case $f in
+  # The playground's zip has no signature of its own: the signed checksums.txt covers it, so it must be listed there.
+  canned-schedules-site_*.zip)
+    grep -q "^[0-9a-f]\\{64\\}  $f\$" checksums.txt || { echo "NOT in checksums.txt: $f" >&2; exit 1; }
+    ;;
+  *) verify "$f" ;;
+  esac
   if [ -f "$f.sha256" ] && [ "$(cut -c1-64 "$f.sha256")" != "$($sum "$f" | cut -c1-64)" ]; then
     echo "BAD sidecar: $f.sha256" >&2
     exit 1
