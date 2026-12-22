@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -401,5 +402,50 @@ func TestASCIIRulerLabels(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// TestSVGWeekOnly: without the column beside the week the picture ends at the week, or at a longer title, summary or
+// legend entry; what stays is where it was.
+func TestSVGWeekOnly(t *testing.T) {
+	t.Parallel()
+
+	const src = "\n\n> [!SCHEDULE-META] Weekdays only\n> - x-owner: `ops`\n\n> [!SCHEDULE-STATE] Medium\n" +
+		"> - `08:00` to `18:00` MON-FRI\n"
+
+	out, cfg := evaluate(t, "# Plan"+src)
+	p := Downsample(out, cfg, 15)
+	full, week := Build(out, cfg, p, SVGOptions{}), Build(out, cfg, p, SVGOptions{WeekOnly: true})
+
+	if week.Divider != nil || week.Annotations != nil || len(week.Transitions.Headers) > 0 ||
+		len(week.Transitions.Rows) > 0 {
+		t.Errorf("something of the column is left: %+v", week)
+	}
+
+	if want := float64(labelW + dayW + margin); week.Width != want {
+		t.Errorf("width %v, want the week's %v (full: %v)", week.Width, want, full.Width)
+	}
+
+	if !reflect.DeepEqual(week.Days, full.Days) || week.Title != full.Title || week.Summary != full.Summary {
+		t.Error("the week, the title and the summary must stay as they are")
+	}
+
+	svg, err := SVG(out, cfg, 15, SVGOptions{WeekOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, gone := range []string{"POSIX cron", "AWS cron", `class="transitions"`, "x-owner"} {
+		if strings.Contains(string(svg), gone) {
+			t.Errorf("the SVG still has %q", gone)
+		}
+	}
+
+	// A title wider than the week isn't cut off.
+	name := strings.Repeat("a", 80)
+	out, cfg = evaluate(t, "# "+name+src)
+
+	if m := Build(out, cfg, p, SVGOptions{WeekOnly: true}); m.Width < m.Title.X+80*titleCharW {
+		t.Errorf("width %v cuts off a title of 80 characters", m.Width)
 	}
 }

@@ -56,6 +56,8 @@ type PreviewOptions struct {
 	SVGEmbedSource bool
 	// SVGAnnotations is --svg-annotations: the SVG shows a META section (summary, annotations) above the transitions.
 	SVGAnnotations bool
+	// SVGWeekOnly is --svg-week-only: the SVG leaves out the column beside the week (transitions, META section).
+	SVGWeekOnly bool
 	// noDownsample records --no-preview-downsample to detect the conflicting combination.
 	noDownsample bool
 	// downsampleSet records an explicit --preview-downsample.
@@ -104,6 +106,8 @@ func registerPreviewFlags(fs *flag.FlagSet, p *PreviewOptions) {
 	)
 	fs.BoolVar(&p.SVGAnnotations, "svg-annotations", false, "Show a META section above the transition table: the "+
 		"summary and the annotations (`x-*` keys); needs `--svg-output-file`")
+	fs.BoolVar(&p.SVGWeekOnly, "svg-week-only", false, "Leave out the column beside the week with the transitions and "+
+		"their cron; needs `--svg-output-file`, can't be combined with `--svg-annotations`")
 	fs.StringVar(&p.ASCIIFile, "ascii-output-file", "", "Write an ASCII preview (only when the document has no errors)")
 	fs.StringVar(&p.TextFile, "text-output-file", "", "Write the text form: the schedule in canonical form with "+
 		"the ASCII preview, itself a valid schedule (only when the document has no errors)")
@@ -138,6 +142,16 @@ func checkPreviewFlags(p *PreviewOptions) diag.List {
 	if p.SVGAnnotations && p.SVGFile == "" {
 		diags = append(diags, diag.Errorf(diag.Pos{}, diag.CodeInvalidFlag,
 			"--svg-annotations needs --svg-output-file"))
+	}
+
+	if p.SVGWeekOnly && p.SVGFile == "" {
+		diags = append(diags, diag.Errorf(diag.Pos{}, diag.CodeInvalidFlag,
+			"--svg-week-only needs --svg-output-file"))
+	}
+
+	if p.SVGWeekOnly && p.SVGAnnotations {
+		diags = append(diags, diag.Errorf(diag.Pos{}, diag.CodeInvalidFlag,
+			"--svg-week-only leaves out the column that --svg-annotations adds to: use one of them"))
 	}
 
 	return append(diags, checkDownsample(p)...)

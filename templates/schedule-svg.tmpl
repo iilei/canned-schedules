@@ -13,6 +13,8 @@
   With --svg-annotations, a META section above the transition table holds the summary (instead of beside the title)
   and the annotations (x-* keys), sorted like the JSON, with a rule between it and the table.
 
+  With --svg-week-only, the divider and everything right of it (transitions, META section) are left out.
+
   With --svg-embed-source, the metadata carries the schedule in canonical form as escaped text (not CDATA: it could
   contain "]]>"), with the generator.
 */ -}}
@@ -68,7 +70,10 @@
     <line class="guide" x1="{{ .x1 }}" y1="{{ .y1 }}" x2="{{ .x2 }}" y2="{{ .y2 }}"/>
     {{- end }}
   </g>
-  <line class="divider" x1="{{ .divider.x1 }}" y1="{{ .divider.y1 }}" x2="{{ .divider.x2 }}" y2="{{ .divider.y2 }}"/>
+  {{- with .divider }}
+  <line class="divider" x1="{{ .x1 }}" y1="{{ .y1 }}" x2="{{ .x2 }}" y2="{{ .y2 }}"/>
+  {{- end }}
+  {{- if .transitions.headers }}
   <g class="transitions">
     {{- range .transitions.headers }}
     <text class="label" x="{{ .x }}" y="{{ .y }}" font-size="14">{{ html .text }}</text>
@@ -84,6 +89,7 @@
     <text class="label" x="{{ .x }}" y="{{ .y }}" font-size="12">{{ html .text }}</text>
     {{- end }}
   </g>
+  {{- end }}
   <g class="legend">
     <line class="divider" x1="{{ .legend.rule.x1 }}" y1="{{ .legend.rule.y1 }}" x2="{{ .legend.rule.x2 }}" y2="{{ .legend.rule.y2 }}"/>
     {{- range .legend.swatches }}

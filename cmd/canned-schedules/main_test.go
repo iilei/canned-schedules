@@ -489,6 +489,35 @@ func TestVerboseAndTraceFile(t *testing.T) {
 	}
 }
 
+func TestSVGWeekOnly(t *testing.T) {
+	t.Parallel()
+
+	target := filepath.Join(t.TempDir(), "s.svg")
+
+	for _, tc := range []struct {
+		want string
+		args []string
+	}{
+		{"--svg-week-only needs --svg-output-file", []string{"--svg-week-only", basic}},
+		{"use one of them", []string{"--svg-week-only", "--svg-annotations", "--svg-output-file", target, basic}},
+	} {
+		var stdout, stderr bytes.Buffer
+		if code := run(tc.args, &stdout, &stderr); code != exitInvalid || !strings.Contains(stderr.String(), tc.want) {
+			t.Errorf("%q: exit %d: %s", tc.args, code, stderr.String())
+		}
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"--svg-week-only", "--svg-output-file", target, basic}, &stdout, &stderr); code != exitOK {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+
+	if data, err := os.ReadFile(target); err != nil || strings.Contains(string(data), "POSIX cron") ||
+		!strings.Contains(string(data), ">MON</text>") {
+		t.Errorf("want the week without the transition table (%v)", err)
+	}
+}
+
 func TestSVGAnnotations(t *testing.T) {
 	t.Parallel()
 

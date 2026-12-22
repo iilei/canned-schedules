@@ -40,6 +40,9 @@ type SVGOptions struct {
 	EmbedSource bool
 	// Annotations shows the META section (summary and x-* keys) above the transition table (--svg-annotations).
 	Annotations bool
+	// WeekOnly leaves out the column beside the week with the transitions and their cron (--svg-week-only). It can't
+	// be combined with Annotations.
+	WeekOnly bool
 }
 
 // SVG is the week preview as the CLI's --svg-output-file writes it, with the buckets of Options.Preview.
@@ -110,7 +113,12 @@ func svgOptions(c *cli.Options, o SVGOptions) error {
 		return fmt.Errorf("%w: Theme %q: use auto, light or dark", ErrInvalidOptions, o.Theme)
 	}
 
+	if o.WeekOnly && o.Annotations {
+		return fmt.Errorf("%w: WeekOnly leaves out the column that Annotations adds to", ErrInvalidOptions)
+	}
+
 	c.Preview.SVGEmbedSource, c.Preview.SVGAnnotations = o.EmbedSource, o.Annotations
+	c.Preview.SVGWeekOnly = o.WeekOnly
 
 	return nil
 }
