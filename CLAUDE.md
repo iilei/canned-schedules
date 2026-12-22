@@ -1284,7 +1284,7 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     `--myst-output-file` (with the preset's args) into `docs/_generated/examples/`. No extension of our own: the
     README's two GitHub alerts are `:::{note}` / `:::{warning}` on the pages.
   - **Tools:** `docs/requirements.txt`, hash-pinned with `uv pip compile --generate-hashes --exclude-newer <two weeks
-    back>` from `docs/requirements.in` (sphinx 9.1.0, furo 2025.12.19, myst-parser 5.1.0, the kit's checked
+    back>` from `docs/requirements.in` (sphinx 9.2.0, furo 2025.12.19, myst-parser 5.2.0, the kit's checked
     versions); a virtualenv cached under `~/.cache/canned-schedules/docs-venv`, rebuilt when the file's hash changes.
   - **Pages layout (the user's choice):** `mise run pages:build` puts the docs at the root, the playground
     (`dist/site`, unchanged, so the release zip is too) under `playground/`, and the schemas at `schema/<date>/`
@@ -1371,7 +1371,8 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - **MyST is build output (decided 2026-10-25):** users edit and validate the GFM schedule; docs builds regenerate the
   MyST from it and never edit it by hand. The "From schedule to docs page" recipe (`docs/sphinx.md`) shows the CI loop, the
   choice between `.gitignore` and a `git diff --exit-code` drift check, and toctree pages.
-- Verified end to end with sphinx 9.1.0, furo 2025.12.19, myst-parser 5.1.0: `sphinx-build -W` clean, screenshots in
+- Verified end to end with sphinx 9.1.0, furo 2025.12.19, myst-parser 5.1.0 (the docs build since passes with sphinx
+  9.2.0 and myst-parser 5.2.0, same page text): `sphinx-build -W` clean, screenshots in
   light and dark match the page.
 
 ## Watch subcommand (decided and built 2026-12-12)
