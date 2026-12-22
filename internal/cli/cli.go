@@ -293,7 +293,10 @@ func SVG(opts *Options, out *schedule.Output, src []byte, generator string) ([]b
 
 // svgOptions collects the SVG settings of opts; Highlights uses them too, so its boxes match the SVG.
 func svgOptions(opts *Options, source *render.Source) render.SVGOptions {
-	return render.SVGOptions{Source: source, Theme: opts.Preview.SVGTheme, Annotations: opts.Preview.SVGAnnotations}
+	return render.SVGOptions{
+		Source: source, Theme: opts.Preview.SVGTheme, Annotations: opts.Preview.SVGAnnotations,
+		WeekOnly: opts.Preview.SVGWeekOnly,
+	}
 }
 
 // Canonical writes the canonical form of a successfully evaluated document.

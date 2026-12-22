@@ -111,7 +111,7 @@ func parity(t *testing.T, dir string) {
 
 	svgOpts := cs.SVGOptions{
 		Theme: cs.Theme(opts.Preview.SVGTheme), EmbedSource: opts.Preview.SVGEmbedSource,
-		Annotations: opts.Preview.SVGAnnotations, Generator: generator,
+		Annotations: opts.Preview.SVGAnnotations, WeekOnly: opts.Preview.SVGWeekOnly, Generator: generator,
 	}
 	svg := must(r.SVG(svgOpts))
 	same(t, "SVG", must(cli.SVG(&opts, out, []byte(src), generator)), svg)
