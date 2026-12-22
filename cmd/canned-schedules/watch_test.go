@@ -46,6 +46,31 @@ func waitFor(t *testing.T, what string, cond func() bool) {
 	}
 }
 
+// overwrite replaces the file's content with one write and without emptying it first, as os.WriteFile does: at the
+// tests' short interval a slow machine would draw a frame for the empty file. The content must have the same length.
+func overwrite(t *testing.T, file, content string) {
+	t.Helper()
+
+	f, err := os.OpenFile(file, os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() {
+		if err := f.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+
+	if info, err := f.Stat(); err != nil || info.Size() != int64(len(content)) {
+		t.Fatalf("the new content must be as long as the old (%v)", err)
+	}
+
+	if _, err := f.WriteString(content); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestWatch(t *testing.T) {
 	t.Parallel()
 
@@ -111,13 +136,12 @@ func TestWatch(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Both in one frame: the emptied file, caught before the new content, has an error of its own.
 	waitFor(t, "the diagnostics", func() bool {
-		return strings.Contains(out.String(), "1 error, outputs from 09:15:00 kept")
-	})
+		_, frame, found := strings.Cut(out.String(), "error[invalid-weekday]")
 
-	if !strings.Contains(out.String(), "error[invalid-weekday]") {
-		t.Errorf("no diagnostic in %q", out.String())
-	}
+		return found && strings.Contains(frame, "1 error, outputs from 09:15:00 kept")
+	})
 
 	// Like a check, a broken schedule leaves the outputs of the last valid one alone.
 	if after, err := os.ReadFile(jsonFile); err != nil || !bytes.Equal(after, before) {
@@ -322,13 +346,7 @@ func TestWatchHighlightTurnsPlain(t *testing.T) {
 
 	waitFor(t, "the week", func() bool { return frames() == 1 })
 
-	if err := os.WriteFile(
-		file,
-		[]byte("# A\n\n> [!SCHEDULE-STATE] Maximum\n> - `13:00` to `19:00` MON\n"),
-		0o600,
-	); err != nil {
-		t.Fatal(err)
-	}
+	overwrite(t, file, "# A\n\n> [!SCHEDULE-STATE] Maximum\n> - `13:00` to `19:00` MON\n")
 
 	// The highlighted frame, then the same frame plain, then nothing more.
 	waitFor(t, "the frame turning plain", func() bool { return frames() == 3 })
