@@ -976,6 +976,11 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
 - **Templates must be gomplate-compatible:** builtins only, and Go executes them with the default strict
   `missingkey=error` like gomplate. The SVG model always emits every key; the report template reads optional keys with
   `index`. Verified byte-identical with gomplate 5.2.0 (`gomplate -c .=model.json -f templates/schedule-svg.tmpl`).
+- **`--svg-week-only` (decided 2026-12-22, the user's request, a compatible addition):** leaves out the column beside the
+  week (transition table, META section, divider), so the picture is as wide as the week, or a longer title or summary. The
+  tooltips keep their cron. With `--svg-annotations` it is `invalid-flag`, since that adds to the column. CLI and library
+  (`SVGOptions.WeekOnly`) only: the page needs the rows for its highlights. Model keys `divider` and
+  `transitions.headers` are `null` then.
 - `docs/office-hours.svg` is the README image, rendered from the issue template; `TestDocsPreview` fails when it is
   stale.
 

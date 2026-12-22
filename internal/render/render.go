@@ -82,21 +82,22 @@ type Model struct {
 	Source *Source `json:"source"`
 	// Annotations is the META section above the transition table (--svg-annotations); nil means none.
 	Annotations *Annotations `json:"annotations"`
-	Palette     Palette      `json:"palette"`
-	Scheme      string       `json:"scheme"`
-	Font        string       `json:"font"`
-	Transitions Transitions  `json:"transitions"`
-	Labels      []Text       `json:"labels"`
-	Days        []Day        `json:"days"`
-	Ticks       []Line       `json:"ticks"`
-	Guides      []Line       `json:"guides"`
-	Summary     Text         `json:"summary"`
-	Title       Text         `json:"title"`
-	Legend      Legend       `json:"legend"`
-	Divider     Line         `json:"divider"`
-	Width       float64      `json:"width"`
-	Height      float64      `json:"height"`
-	Bucket      int          `json:"bucket"`
+	// Divider separates the week from the column beside it; nil without that column (--svg-week-only).
+	Divider     *Line       `json:"divider"`
+	Palette     Palette     `json:"palette"`
+	Scheme      string      `json:"scheme"`
+	Font        string      `json:"font"`
+	Transitions Transitions `json:"transitions"`
+	Labels      []Text      `json:"labels"`
+	Days        []Day       `json:"days"`
+	Ticks       []Line      `json:"ticks"`
+	Guides      []Line      `json:"guides"`
+	Summary     Text        `json:"summary"`
+	Title       Text        `json:"title"`
+	Legend      Legend      `json:"legend"`
+	Width       float64     `json:"width"`
+	Height      float64     `json:"height"`
+	Bucket      int         `json:"bucket"`
 }
 
 // Source is the schedule in canonical form an SVG carries in its metadata: evaluating it regenerates the JSON, so the picture
@@ -117,6 +118,8 @@ type SVGOptions struct {
 	// Annotations shows the META section (summary and x-* keys) above the transition table. Opt-in, because owners
 	// and links would otherwise travel with every shared picture.
 	Annotations bool
+	// WeekOnly leaves out the column beside the week: the transition table and the META section.
+	WeekOnly bool
 }
 
 // Annotations is the META section above the transition table: the summary (moved there from beside the title, so
@@ -236,7 +239,7 @@ func Build(out *schedule.Output, cfg *config.Config, p Preview, o SVGOptions) Mo
 	week := float64(titleH + rulerH)
 	m.Title = Text{Text: out.Name, X: labelW, Y: titleH - titleBaseline}
 
-	section := o.Annotations && (len(out.Annotations) > 0 || out.Summary != "")
+	section := o.Annotations && !o.WeekOnly && (len(out.Annotations) > 0 || out.Summary != "")
 
 	if out.Summary != "" && !section {
 		m.Summary = Text{
@@ -269,17 +272,26 @@ func Build(out *schedule.Output, cfg *config.Config, p Preview, o SVGOptions) Mo
 
 	weekBottom := week + float64(len(days)*dayH)
 	columnX := float64(labelW+dayW) + columnGap
-	m.Divider = Line{X1: columnX - columnGap/2, Y1: titleH, X2: columnX - columnGap/2, Y2: weekBottom}
+	bottom := weekBottom
 
-	tableTop := week
-	if section {
-		tableTop = m.annotations(out, columnX, titleH)
+	var right float64
+
+	if o.WeekOnly {
+		// Without the column the title can be the widest part.
+		right = math.Max(labelW+dayW, m.Title.X+float64(len([]rune(m.Title.Text)))*titleCharW)
+	} else {
+		tableTop := week
+		if section {
+			tableTop = m.annotations(out, columnX, titleH)
+		}
+
+		bottom, right = m.table(out, cfg, columnX, tableTop)
+		bottom = math.Max(weekBottom, bottom)
+		m.Divider = &Line{X1: columnX - columnGap/2, Y1: titleH, X2: columnX - columnGap/2, Y2: bottom}
 	}
 
-	tableBottom, right := m.table(out, cfg, columnX, tableTop)
 	right = math.Max(right, m.annotationsRight())
 	right = math.Max(right, m.Summary.X+float64(len([]rune(m.Summary.Text)))*headerCharW)
-	bottom := math.Max(weekBottom, tableBottom)
 	right, rows := m.legend(out, cfg, p, bottom, right)
 	m.Width = math.Ceil(right + margin)
 	m.Height = bottom + legendH + float64(rows-1)*legendRowH
@@ -288,8 +300,6 @@ func Build(out *schedule.Output, cfg *config.Config, p Preview, o SVGOptions) Mo
 	if m.Annotations != nil {
 		m.Annotations.Rule.X2 = m.Width - margin
 	}
-
-	m.Divider.Y2 = bottom
 
 	for i := range m.Guides {
 		m.Guides[i].Y2 = weekBottom

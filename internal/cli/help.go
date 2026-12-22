@@ -40,6 +40,7 @@ var flagGroups = []struct {
 		{"svg-theme", "auto|light|dark", "`auto`"},
 		{"svg-embed-source", "", ""},
 		{"svg-annotations", "", ""},
+		{"svg-week-only", "", ""},
 		{"ascii-output-file", argPath, ""},
 		{"text-output-file", argPath, ""},
 		{"color", "auto|always|never", "`auto`"},
