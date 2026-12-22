@@ -5,6 +5,11 @@ Weekly schedules that humans and machines agree on.
 **[Open the playground](https://iilei.github.io/canned-schedules/playground/)** to write a schedule and see its week
 right away; nothing leaves your browser.
 
+**[Get the source on GitHub](https://github.com/iilei/canned-schedules)**, with the
+[releases](https://github.com/iilei/canned-schedules/releases) and the
+[issues](https://github.com/iilei/canned-schedules/issues). It is free to use inside your company; see
+[License](license.md).
+
 Teams propose a schedule in a GitHub or GitLab issue, written in plain Markdown. `canned-schedules` checks it, points
 at mistakes by line and column, and turns it into canonical JSON: the state in effect at every minute of the week, plus
 the moments the state changes, with ready-made cron expressions.
@@ -130,5 +135,6 @@ stories/friday-maintenance/README
 :hidden:
 
 stability
+license
 development
 :::

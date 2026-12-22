@@ -10,3 +10,22 @@
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
+
+/* The link to the repository under the site's name (_templates/sidebar/repository.html). */
+.sidebar-repository {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 var(--sidebar-item-spacing-horizontal) 1rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: 0.25rem;
+  color: var(--color-brand-primary);
+  font-size: var(--sidebar-item-font-size);
+  text-decoration: none;
+}
+
+.sidebar-repository:hover {
+  background: var(--color-sidebar-item-background--hover);
+}

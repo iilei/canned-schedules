@@ -44,7 +44,20 @@ html_theme_options = {
 }
 html_static_path = ["_static"]
 html_js_files = ["legacy-links.js", "zoom.js"]
-templates_path = ["_templates"]  # base.html: font preloads
+templates_path = ["_templates"]  # base.html: font preloads; sidebar/repository.html: the link to the repository
+# Furo's own list, plus the repository right under the site's name.
+html_sidebars = {
+    "**": [
+        "sidebar/brand.html",
+        "sidebar/repository.html",
+        "sidebar/search.html",
+        "sidebar/scroll-start.html",
+        "sidebar/navigation.html",
+        "sidebar/ethical-ads.html",
+        "sidebar/scroll-end.html",
+        "sidebar/variant-selector.html",
+    ]
+}
 html_css_files = ["fonts.css", "theme.css", "zoom.css"]
 # Both from the a11y syntax highlighting project (Furo's default dark style, native, is unrelated to its light one).
 pygments_style = "a11y-light"
