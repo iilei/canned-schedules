@@ -1338,6 +1338,11 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
   flags. Not in the page itself: the served tag configures itself from the GA console, ignored `page_location` and
   `cookie_path`, and has link, form and history tracking on (tested 2026-12-22). `docs/privacy.md` describes what is
   sent; change both together.
+  - **Clicks (2026-12-22, the user's request):** links to the repository, companion and demo send `repo_click`,
+    `companion_click` and `demo_click`, without parameters. In the playground only links in the header and footer count,
+    since the others can come from a schedule. Collecting more means a new number in the consent key, so readers are
+    asked again.
+  - The playground's header links to the docs (**Docs**, in a new tab, so edits stay).
 - Deploy: `.github/workflows/pages.yml` publishes `dist/pages` (docs, playground under `playground/`) on pushes to `master` (SHA-pinned
   `upload-pages-artifact`/`deploy-pages`). Live at <https://iilei.github.io/canned-schedules/> since 2026-10-25 (Pages source "GitHub Actions", HTTPS
   enforced).

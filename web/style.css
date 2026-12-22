@@ -280,6 +280,7 @@ select {
     flex-wrap: wrap;
 }
 .brand {
+    flex: 1 1 24rem; /* The tagline wraps before the buttons move to a second row. */
     display: flex;
     gap: 14px;
     align-items: center;
@@ -455,6 +456,20 @@ button.ghost:hover:not(:disabled) {
 button.ghost:disabled {
     opacity: 0.5;
     cursor: default;
+}
+a.docs-link {
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+a.docs-link:hover {
+    background: var(--accent);
+    color: var(--surface);
 }
 .preset-pick select {
     background: var(--surface);

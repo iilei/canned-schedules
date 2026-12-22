@@ -16,13 +16,16 @@ you send them somewhere yourself, for example by sharing a link from **Copy link
 
 ## Analytics
 
-With your consent, this site uses Google Analytics 4 to count visits. Nothing is loaded from Google until you choose
-**Accept**, and the site works the same if you choose **Decline**.
+With your consent, this site uses Google Analytics 4 to count visits and clicks on links to the project's other
+pages. Nothing is loaded from Google until you choose **Accept**, and the site works the same if you choose
+**Decline**.
 
 If you accept, Google receives:
 
 - the page's address and the address of the page you came from, both without the query and the fragment, which is
   where playground links keep the schedule and its settings;
+- that you followed a link to this project's repository, companion or demo, but not which link. In the playground, only
+  the links in its header and footer count, never those in a schedule;
 - the page's title, the time and length of the visit, your language, and details of your browser, device and screen;
 - your IP address, as with any request, from which Google derives an approximate location;
 - a random identifier from the cookies `_ga` and `_ga_<id>`, which tells returning visitors apart. They last up to two
