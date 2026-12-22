@@ -24,6 +24,8 @@
     });
     gtag("js", new Date());
     gtag("config", measurementId);
+    // For analytics.js. Beacon: the click may be leaving the page.
+    window.sendEvent = (name) => gtag("event", name, { send_to: measurementId, transport_type: "beacon" });
     const tag = document.createElement("script");
     tag.async = true;
     tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);

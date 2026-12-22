@@ -10,7 +10,9 @@
   const script = document.currentScript;
   const id = script.dataset.measurementId;
   const site = new URL(".", script.src);
-  const KEY = "canned-schedules-analytics"; // "granted" or "denied"; localStorage is shared by all of the origin.
+  // "granted" or "denied"; localStorage is shared by all of the origin. The number goes up when the banner asks for more
+  // than before, so everyone is asked again (2: clicks on project links).
+  const KEY = "canned-schedules-analytics-2";
   let choice = null; // Also kept here, for browsers that block localStorage.
   try { choice = localStorage.getItem(KEY); } catch (_) {}
 
@@ -36,6 +38,25 @@
     frame.src = new URL("analytics-frame.html", site).href;
     document.body.append(frame);
   }
+
+  // Clicks on links to the project's other places, as events named after the place and nothing else. Separate names, so
+  // GA needs no custom dimension to tell them apart and each can be a key event.
+  const PLACES = [
+    ["repo_click", /^https:\/\/github\.com\/iilei\/canned-schedules(?:[/?#]|$)/],
+    ["companion_click", /^https:\/\/(?:github\.com\/iilei|iilei\.github\.io)\/canned-schedules-companion(?:[/?#]|$)/],
+    ["demo_click", /^https:\/\/(?:github\.com\/iilei|iilei\.github\.io)\/canned-schedules-demo(?:[/?#]|$)/],
+  ];
+  function onClick(event) {
+    if (event.type === "auxclick" && event.button !== 1) return; // Middle click opens a tab; right click doesn't.
+    const link = event.target instanceof Element && event.target.closest("a[href]");
+    if (!link) return;
+    // In the playground only its own header and footer count: other links can come from the reader's schedule.
+    if (document.getElementById("rendered") && !link.closest(".topbar, .footer")) return;
+    const place = PLACES.find(([, address]) => address.test(link.href));
+    if (place) document.getElementById("analytics-frame")?.contentWindow.sendEvent?.(place[0]);
+  }
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("auxclick", onClick, true);
 
   function removeCookies() {
     for (const cookie of document.cookie.split(";")) {
@@ -82,7 +103,7 @@
     banner.id = "analytics-banner";
     banner.setAttribute("aria-label", "Analytics cookies");
     const text = document.createElement("p");
-    text.append("May this site use Google Analytics cookies to count visits? Your schedules are never sent. ",
+    text.append("May this site use Google Analytics cookies to count visits and clicks on links to this project's other pages? Your schedules are never sent. ",
       privacyLink("Privacy"));
     const decline = button("Decline", () => choose("denied"));
     banner.append(text, decline, button("Accept", () => choose("granted")));
