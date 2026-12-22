@@ -5,8 +5,9 @@ A playground that a team hosts itself doesn't include the analytics described he
 
 ## Contact
 
-[iilei on GitHub](https://github.com/iilei) runs this site and is the contact for questions about it and for requests
-about your data.
+Jochen Preusche ([iilei on GitHub](https://github.com/iilei)) runs this site and is responsible for the data described
+here. For questions about it and requests about your data, write to
+[canned-schedules@lunchbase.org](mailto:canned-schedules@lunchbase.org).
 
 ## Your schedules
 
