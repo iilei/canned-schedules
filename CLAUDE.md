@@ -1301,6 +1301,10 @@ Draft files (validated with `mise exec -- jsonschema validate`): `schema/config.
     their OFL licences; the Noto files are the same bytes as `web/fonts`), and `conf.py` sets the same Furo variables
     (the playground's teal and violet) and Pygments `a11y-light` / `a11y-dark`. Change both repos together. The
     schedule admonitions keep the Sphinx kit's Ubuntu fonts, as an adopter's site shows them.
+  - **Repository link and licence page (decided 2026-12-22):** every page links the repository under the site's name in
+    the sidebar (`docs/_templates/sidebar/repository.html`), and the start page names it right after the playground.
+    `docs/license.md` says in plain language what FSL-1.1-ALv2 allows; keep it in step with `LICENSE.md` and the
+    README's "License".
   - **The start page's week follows Furo's theme switch (fixed 2026-11-22):** an SVG in an `<img>` only sees the
     system's `prefers-color-scheme`, not Furo's `data-theme`, so a dark Furo on a light system showed a bright week.
     The build renders it twice (`--svg-theme light|dark` into `docs/_generated/`) and the page shows Furo's

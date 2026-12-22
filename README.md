@@ -56,7 +56,7 @@ The documentation lives at **[iilei.github.io/canned-schedules](https://iilei.gi
   [shift swap](https://iilei.github.io/canned-schedules/stories/shift-swap/README.html), a
   [classroom's capacity](https://iilei.github.io/canned-schedules/stories/classroom-capacity/README.html) and the screen
   recording [in stills](https://iilei.github.io/canned-schedules/stories/nighthawks/README.html).
-- **Project:** [stability](https://iilei.github.io/canned-schedules/stability.html), [development](https://iilei.github.io/canned-schedules/development.html).
+- **Project:** [stability](https://iilei.github.io/canned-schedules/stability.html), [license](https://iilei.github.io/canned-schedules/license.html), [development](https://iilei.github.io/canned-schedules/development.html).
 
 ## License
 
